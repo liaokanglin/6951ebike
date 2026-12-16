@@ -1,3 +1,4 @@
+/* L&L_AI：HiCar 自主回连简化，2026-12-11。 */
 #include "system/includes.h"
 #include "app_config.h"
 #include "btcontroller_config.h"
@@ -13,7 +14,7 @@
 #include "app_main.h"
 
 #if TCFG_APP_BT_EN
-
+extern u8 SET_RFCOMUUID_CONN;
 u8 gx_iap2_id = 0;
 #if RFCOMM_UUID_ANDROID_AUTO_ENABLE
 
@@ -274,21 +275,26 @@ typedef struct {
 } BTRfcConnect_t;
 /* 保存最近一次主动连接请求的信息及匹配到的本地通道。 */
 BTRfcConnect_t want_to_connect_info;
-/* 远端 SDP 查询结果回调，仅记录是否找到对应的 RFCOMM 通道。 */
+/* 远端服务查询回调。flag 非零表示查询失败，找到服务后还要等 RFCOMM 建链。 */
 u8 user_sdp_uuid_connect_result(u8 flag)
 {
 
     if (flag) {
         printf("not find rfcomm uuid connect ch info\n");
-        printf("[RFCOMM][SDP] failed: local_id=0x%02X, uuid=", want_to_connect_info.dHandle);
-        put_buf((u8 *)want_to_connect_info.pbUUID, want_to_connect_info.dUUIDLen);
-        /* HiCar SDP 查询失败不会再产生 RFCOMM 事件，通知回连状态机结束本轮建链。 */
-        extern void hicar_reconnect_sdp_result(u8 fail);
-        hicar_reconnect_sdp_result(1);
+        if (reconnect_mgr.type == CONNECTIONMODE_Hicar &&
+            want_to_connect_info.dUUIDLen == 16 &&
+            (!memcmp(want_to_connect_info.pbUUID, hicar_fe35_uuid_128, 16) ||
+             !memcmp(want_to_connect_info.pbUUID, hicar_fe36_uuid_128, 16))) {
+            printf("[HiCar] SDP failed for local_id=0x%02X\n", want_to_connect_info.dHandle);
+            if (!memcmp(want_to_connect_info.pbUUID, hicar_fe35_uuid_128, 16)) {
+                /* FE35 查询失败后不再等建链回调。FE36 只尝试一次，失败时只记录日志。 */
+                hicar_fe35_sdp_failed();
+            }
+        }
     } else {
         printf("find rfcomm uuid connect ch id,begin to connect\n");
-        printf("[RFCOMM][SDP] found: local_id=0x%02X, uuid=", want_to_connect_info.dHandle);
-        put_buf((u8 *)want_to_connect_info.pbUUID, want_to_connect_info.dUUIDLen);
+        // printf("[RFCOMM][SDP] found: local_id=0x%02X, uuid=", want_to_connect_info.dHandle);
+        // put_buf((u8 *)want_to_connect_info.pbUUID, want_to_connect_info.dUUIDLen);
     }
     return 0;
 }
@@ -366,7 +372,11 @@ int RFCOMM_IF_sendData_New(u8 *pstBtAddr, int sdHandle, char *pbData, u16 wDataL
     printf("local_cid : %d", sdHandle);
     put_buf(pbData, wDataLen);
     u8 local_cid = sdHandle;
-    multi_spp_send_data(local_cid, 0, pbData, wDataLen);
+    if (reconnect_mgr.type == CONNECTIONMODE_Hicar && wDataLen) {
+        /* 方向 0 来自海奇的 0x0B 下发命令。此处记录发送动作，手机应答由收包回调确认。 */
+        hicar_rfcomm_data(local_cid, 0);
+    }
+    return multi_spp_send_data(local_cid, 0, pbData, wDataLen);
 }
 
 void my_cmd_data_send(u8 cmd, u8* data, u16 data_len);
@@ -409,11 +419,9 @@ static const u8 *find_registered_uuid_by_channel(u8 local_id)
     printf("[HiCar][MAP] local_id=0x%02X not found in SDP table\n", local_id);
     return NULL;
 }
-
 /* 处理 RFCOMM 事件：1 为连接、2 为断开、7 为收数，并通过串口通知主控。 */
 int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet, u16 size)
 {
-
     printf("local_id %d\n", local_id);
     printf("channel %d\r\n", channel);
     printf("my_connect_phone_type %d\r\n", my_connect_phone_type);
@@ -421,30 +429,23 @@ int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet,
     case 1:
         /* RFCOMM 已连接，停止周期回连及其截止定时器。 */
         stu_rfcomm_reconn_stop();
-
         printf("\n");
         printf("nutil connect#########\n");
         gx_iap2_id = local_id;
-
         reconnect_flag = 0;
-
         if (reconnect_mgr.type == CONNECTIONMODE_Hicar) {
             /* 以注册表中的真实 UUID 为准，避免残留服务导致 FE35/FE36 通道错位。 */
             const u8 *service_uuid = find_registered_uuid_by_channel(local_id);
-
             printf("HiCar mode, local_id: %d\n", local_id);
-            if (service_uuid &&
-                (!memcmp(service_uuid, hicar_fe35_uuid_128, 16) ||
-                 !memcmp(service_uuid, hicar_fe36_uuid_128, 16))) {
+            if (service_uuid &&(!memcmp(service_uuid, hicar_fe35_uuid_128, 16) ||!memcmp(service_uuid, hicar_fe36_uuid_128, 16))) {
                 /* 将实际通道号和实际 UUID 原样通知主控，使主控正确绑定 HiCar 双通道。 */
                 printf("[HiCar][MAP] report to host: local_id=0x%02X, uuid=", local_id);
                 put_buf((u8 *)service_uuid, 16);
+                /* 先按 UUID 更新回连状态，再用 0x0A 通知海奇，确保能识别紧接着到达的首包。 */
+                hicar_rfcomm_connected(local_id, !memcmp(service_uuid, hicar_fe35_uuid_128, 16));
                 uuid_answer_buf[0] = local_id;
                 memcpy(uuid_answer_buf + 1, service_uuid, 16);
                 my_cmd_data_send(0x0a, uuid_answer_buf, sizeof(uuid_answer_buf));
-
-                extern void hicar_reconnect_connected(u8 local_id);
-                hicar_reconnect_connected(local_id);
             } else {
                 printf("[HiCar] unexpected RFCOMM channel: local_id=0x%02X\n", local_id);
             }
@@ -457,27 +458,22 @@ int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet,
             if (user_sdp_ser[slot].working_flag == 0xA5 &&
                 info->channel_id == local_id && info->dUUIDLen == 16) {
                 const u8 *report_uuid = info->pbUUID;
-
                 if (!memcmp(report_uuid, apple_iap2_uuid_128_1, 16)) {
 /* iAP2 建链沿用串口协议，上报为 CarPlay 服务。 */
                     report_uuid = carplay_service_uuid_128;
                 }
                 if (!memcmp(info->pbUUID, carlife_service_uuid_128, 16)) {
-
 /* 只有 CarLife 服务连接成功，才停止 CarLife 回连定时器。 */
                     carlife_conn_end();
                 }
-
                 my_cmd_data_send(0xc0, (u8 *)report_uuid, 16);
                 break;
             }
         }
         if (slot == USER_SDP_SERVICE_MAX) {
-
             printf("[RFCOMM] No registered UUID for local_id=%u\n", local_id);
         }
     }
-
         u8 auto_reconn = 1;
         syscfg_write(MY_AUTO_RECONNECT_FLAG, &auto_reconn, 1);
         break;
@@ -486,9 +482,8 @@ int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet,
         printf("[RFCOMM] disconnect event: local_id=0x%02X, channel=%u, mode=%d\n",
                local_id, channel, reconnect_mgr.type);
         if (reconnect_mgr.type == CONNECTIONMODE_Hicar) {
-            /* 通知 HiCar 回连状态机：该通道已经释放，可在下一轮重新建立。 */
-            extern void hicar_reconnect_disconnected(u8 local_id);
-            hicar_reconnect_disconnected(local_id);
+            /* 任一通道断开都取消旧补连任务。此事件仅表示当前 local_id 已断开。 */
+            hicar_reconnect_stop();
         }
         /* SPP 断开但 BR 仍连接时，使用保存的手机地址启动 CarLife 重试。 */
         if (reconnect_mgr.type == CONNECTIONMODE_Carlife) {
@@ -504,15 +499,15 @@ int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet,
         break;
     case 7:
         rfcomm_connect_flag = 1;
-
         printf("GET PKG >>>>>>>>>>>>#########\n");
-
-        printf(">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>reconnect_mgr.type=%d\n",reconnect_mgr.type);
         if(reconnect_mgr.type == CONNECTIONMODE_Hicar){
-/* HiCar 透传数据前加本地通道号，供主控区分 FE35 和 FE36。 */
+            /* 0x0C 上报格式为本地通道号加手机原始数据，海奇据此区分 FE35 和 FE36。 */
             hc_packet[0] = local_id;  
             memcpy(hc_packet + 1, packet, size);  
-
+            /* 方向 1 表示手机发来。先记录方向再上报，避免海奇快速回复时误判首包。 */
+            if (size) {
+                hicar_rfcomm_data(local_id, 1);
+            }
             my_cmd_data_send(MY_IAP_SEND_DATA_NEW, hc_packet, size + 1);
         }else{
             my_cmd_data_send(0xc2, packet, size);
@@ -710,6 +705,10 @@ extern switch_ble_mac_hicar;
 /* 按主控下发模式配置本地 SDP 与 EIR；HiCar 使用独立初始化入口。 */
 void carplay_bluetooth_init()
 {
+    if((reconnect_mgr.type != CONNECTIONMODE_Carlife)){
+        stu_rfcomm_reconn_stop();
+        carlife_conn_end();
+    }
     if(reconnect_mgr.type == CONNECTIONMODE_Hicar){
         return;
     }
@@ -726,22 +725,26 @@ void carplay_bluetooth_init()
         BTSrv_IF_regSdpRfcommUuid((u8 *)apple_iap2_uuid_128_1, 16);
         BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)carplay_service_uuid_128);
         BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)apple_iap2_uuid_128_3);
+        SET_RFCOMUUID_CONN = CONNECTIONMODE_Carplay;
         break;
     case CONNECTIONMODE_Android_Auto:
 
         BTSrv_IF_regSdpRfcommUuid((u8 *)Android_auto_uuid_128, 16);
         BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)Android_auto_uuid_128);
+        SET_RFCOMUUID_CONN = CONNECTIONMODE_Android_Auto;
         break;
     case CONNECTIONMODE_Carlife:
         printf("carlife mode init\n");
         BTSrv_IF_regSdpRfcommUuid((u8 *)carlife_service_uuid_128, 16);
         BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)carlife_service_uuid_128);
+        SET_RFCOMUUID_CONN = CONNECTIONMODE_Carlife;
         break;
     default:
         printf("normal mode init\n");
         // BTSrv_IF_regSdpRfcommUuid((u8 *)Android_auto_uuid_128, 16);
         // BTSrv_IF_regSdpRfcommUuid((u8 *)apple_iap2_uuid_128_1, 16);
         BTSrv_IF_regSdpRfcommUuid((u8 *)normal_service_uuid_128, 16);
+        SET_RFCOMUUID_CONN = CONNECTIONMODE_BT;
         // BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)Android_auto_uuid_128);
         // BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)carplay_service_uuid_128);
         // BTSrv_IF_Srv_setLocalUuid(BT_SERVICE_UUID_128, 16, (u8 *)apple_iap2_uuid_128_3);
@@ -781,6 +784,7 @@ void hicar_mode_init(void)
 
     /* 先停止对外可见的蓝牙入口，避免手机读取到切换过程中的旧 SDP/EIR 信息。 */
     bt_ble_adv_enable(0);
+    user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL); // 断开当前所有蓝牙连接
     user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
     user_send_cmd_prepare(USER_CTRL_WRITE_CONN_DISABLE, 0, NULL);
 
@@ -831,6 +835,9 @@ void hicar_mode_init(void)
     );
     /* 双 HiCar 服务和 EIR 已完整更新后，才重新开放 BLE 广播。 */
     bt_ble_adv_enable(1);
+    user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_ENABLE, 0, NULL);
+    user_send_cmd_prepare(USER_CTRL_WRITE_CONN_ENABLE, 0, NULL);
+    SET_RFCOMUUID_CONN = CONNECTIONMODE_Hicar;
     printf("[HiCar][MODE] switch complete, BLE advertising enabled\n");
 
 }

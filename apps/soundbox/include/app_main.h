@@ -238,6 +238,13 @@ typedef struct
 extern disconn_message_t hc_disconn_message;
 extern reconnect_mgr_t reconnect_mgr;
 
+/* HiCar 自动回连接口。bt.c 负责延时启动，蓝牙回调负责通知通道状态和收发方向。 */
+void hicar_auto_reconnect_start(u8 *addr);
+void hicar_reconnect_stop(void);
+void hicar_rfcomm_connected(u8 local_id, u8 is_fe35);  /* 只上报已核对的 UUID，1 为 FE35，0 为 FE36。 */
+void hicar_fe35_sdp_failed(void);
+void hicar_rfcomm_data(u8 local_id, u8 from_phone);    /* 1 为手机发来，0 为海奇下发。 */
+
 typedef enum {
     BLE_ADV_TYPE_ADV = 0,
     BLE_ADV_TYPE_RSP,

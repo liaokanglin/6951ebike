@@ -1,3 +1,7 @@
+/* L&L_AI：串口验帧失败诊断，2026-12-11；HICAR_UART_DIAG_DEBUG 控制新增打印。 */
+/* L&L_AI：HiCar 自主回连简化，2026-12-11。 */
+extern void hicar_reconnect_start(unsigned char *addr);
+extern void hicar_reconnect_stop(void);
 #include "btstack/bluetooth.h"
 #include "system/includes.h"
 #include "asm/uart_dev.h"
@@ -168,7 +172,7 @@ static void uart_u_task(void *arg)
         if (uart_rxcnt)
         {
             printf("get_buffer3:\r\n");
-            /* 记录大块 UART 数据的实际收包长度，用于确认 HiCar 认证大包是否完整到达。 */
+            /* 这里记录本次读到的字节数。uart_data_received() 会将多次读取的数据拼起来验帧。 */
             if (uart_rxcnt >= 512) {
                 printf("[HiCar][UART] large RX chunk: %d bytes\n", uart_rxcnt);
             }
@@ -232,7 +236,8 @@ void uart_dev_test_main()
     u_arg.rx_pin = IO_PORTA_06;
     u_arg.rx_cbuf = uart_cbuf;
     u_arg.rx_cbuf_size = 2048;
-    /* HiCar 认证报文实测 payload 可达 1046 字节，加上 UART 协议头尾会超过 1024。 */
+    /* HiCar 认证帧可超过 1024 字节。1536 是驱动的接收中断阈值，
+     * 空闲超时也会交付数据，一次 read() 可能只读到半帧。 */
     u_arg.frame_length = 1536;
     printf("[HiCar][UART] RX frame threshold set to %d bytes\n", u_arg.frame_length);
     u_arg.rx_timeout = 5;
@@ -328,7 +333,7 @@ void my_cmd_err_send(u8 cmd, u8 data, u16 data_len)
 {
     u8 buffer_err[20] = {0};
     int pkg_len_err = gx_ble_hid_pack_frame(cmd, &data, data_len, buffer_err); // 组包
-
+    put_buf(buffer_err, pkg_len_err);
     gx_uart_send_data(buffer_err, pkg_len_err);
 }
 // 解析状态定义
@@ -561,7 +566,7 @@ int gx_user_set_hid_map(u8 *report_map, u16 report_map_len)
         memset(hid_report_map, 0, sizeof(hid_report_map));
         memcpy(hid_report_map, report_map, report_map_len);
         // 紧跟在 memset/memcpy 下面同步更新全局长度变量
-        hid_map_len = report_map_len; 
+        hid_map_len = report_map_len;
         int ret = syscfg_write(GX_USER_HID_REPORT_MAP, hid_report_map, report_map_len);
         if (ret < 0) {
             printf("Error: Flash write failed for map data\n");
@@ -624,8 +629,8 @@ int gx_uart_ble_hid_handle(u8 cmd, u16 cmd_len, u8 *data, u16 data_len)
 
     return 0;
 }
-
 static u8 clear_buf[512] = {0};
+u8 SET_RFCOMUUID_CONN = 0;
 int gx_uart_event_handler(struct notify_uart *nfuart)
 {
     printf("start parse\r\n");
@@ -700,7 +705,7 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         }else
         {
             memcpy(my_name, cmd_data_tmp, nfuart->cmd_len);
-  
+
             if(get_total_connect_dev() == 0)
             {
                 printf("no remote conn\r\n");
@@ -738,13 +743,13 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         printf("---------------------------------\r\n");
         printf("---------------------------------\r\n");
         printf("OPEN BT ....\r\n");
-        extern void carplay_bluetooth_init();
-        carplay_bluetooth_init();
+        // extern void carplay_bluetooth_init();
+        // carplay_bluetooth_init();
 
         u8 auto_reconn_flag = 0;
         syscfg_read(MY_AUTO_RECONNECT_FLAG, &auto_reconn_flag, 1);
         // clear_current_poweron_memory_search_index(0);
-        
+
         hc_open_bt.bt_open = 1;
         syscfg_write(CFG_HC_BT_OPEN_STATSUS, &hc_open_bt, sizeof(HC_BT_OPEN));
         if(reconnect_mgr.type != CONNECTIONMODE_Hicar){
@@ -761,8 +766,8 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
                 // bt_wait_connect_and_phone_connect_switch(0);
             }
         }
-       
-        
+
+
         my_cmd_err_send(MY_CMD_OK, 0, 0);
         printf("OPEN BT END ....");
         printf("---------------------------------\r\n");
@@ -771,11 +776,16 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
     case MY_IAP_GET_DATA_NEW:
         printf(">>> --- MY_IAP_hicar_GET_DATA NEW --- <<<\n");
 
+        /* 海奇下发的 0x0B 命令已经通过验帧。数据区首字节选择本地通道，其余字节才发给手机。 */
         RFCOMM_IF_sendData_New(NULL, cmd_data_tmp[0], cmd_data_tmp+1,nfuart->cmd_len - 1);
         my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
 
+    /* 关蓝牙前先撤销 FE35 延时启动和 FE36 补连，避免关机过程中又发起连接。 */
     case MY_TURN_OFF_BT:
+        if (reconnect_mgr.type == CONNECTIONMODE_Hicar) {
+            hicar_reconnect_stop();
+        }
         printf("close bt .......\r\n");
 
         user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL); // 断开当前所有蓝牙连接
@@ -785,7 +795,7 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
 
         hc_open_bt.bt_open = 0;
         syscfg_write(CFG_HC_BT_OPEN_STATSUS, &hc_open_bt, sizeof(HC_BT_OPEN));
-        
+
         my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
 #if 1
@@ -845,7 +855,7 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
             pair_flag_tmp = cmd_data_tmp[0];
             syscfg_write(CFG_HC_PAIR_PIN_CODE, &pair_flag_tmp, 1);
             my_cmd_err_send(MY_CMD_OK, 0, 0);
-                    
+
             os_time_dly(10);
             cpu_reset();
         }
@@ -856,17 +866,27 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         extern u8 switch_ble_mac_hicar;
         printf("GX_BT_SET_RFCOMUUID_CONN %d\r\n", cmd_data_tmp[0]);
         printf("switch_ble_mac_hicar : %d\r\n", switch_ble_mac_hicar);
+        printf("SET_RFCOMUUID_CONN : %d\r\n", SET_RFCOMUUID_CONN);
+        if(cmd_data_tmp[0] == SET_RFCOMUUID_CONN){//如果设置的值和当前值相同，则不需要重新设置
+            printf("SET_RFCOMUUID_CONN is same\r\n");
+            break;
+        }
+        /* 仍可读取旧模式时清理 HiCar 任务，避免定时器在新模式下操作旧通道。 */
+        if (reconnect_mgr.type == CONNECTIONMODE_Hicar) {
+            hicar_reconnect_stop();
+        }
         reconnect_mgr.type = cmd_data_tmp[0];
         if(reconnect_mgr.type == CONNECTIONMODE_Hicar)
         {
             printf("hicar mode init\r\n");
+            // hfp_ignore_income_connect = 1;
             extern void  switch_to_hicar_mode(void);
             switch_to_hicar_mode();//ble地址和bt地址相同
             hicar_mode_init();
         }else{//(reconnect_mgr.type不为CONNECTIONMODE_Hicar
+            // hfp_ignore_income_connect = 0;
             extern void carplay_bluetooth_init();
             carplay_bluetooth_init();
-            hfp_ignore_income_connect = 0;
         }
         if(switch_ble_mac_hicar == 1 && reconnect_mgr.type != CONNECTIONMODE_Hicar)
         {
@@ -901,7 +921,7 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
     // {
     //     printf("Not in BT task, switching to BT...\r\n");
     //     // 主动请求切回蓝牙模式（根据你 SDK 的 API 调用，如 app_task_switch_to(APP_BT_TASK)）
-    //     // app_task_switch_to(APP_BT_TASK); 
+    //     // app_task_switch_to(APP_BT_TASK);
 
     //     // 如果支持缓存或延迟处理，可在此缓存 HID map，待切入 BT TASK 完毕后再执行 gx_user_set_hid_map
     //     // 或者给上位机回复忙/稍后再试
@@ -930,7 +950,7 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
 
         /* 1. 校验命令数据长度 */
         if(nfuart->cmd_len == 0)
-        {          
+        {
             printf("set name len is 0 \r\n");       // 长度为 0，打印错误日志
             my_cmd_err_send(MY_CMD_ERR, 0x05, 1);   // 发送错误响应状态（错误码 0x05）
             break;                                  // 跳出 switch 分支
@@ -1090,11 +1110,16 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
 
     case MY_DISCONNECT_PHONE:
         printf(">>> --- MY_DISCONNECT_PHONE --- <<<\n");
-        user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL); // test   //断开当前所有蓝牙连接
-        
-
+        /* 收到 0xCC 时，HiCar 分支只停止回连任务。通道是否已断开需看 RFCOMM 断开事件。 */
+        if (reconnect_mgr.type == CONNECTIONMODE_Hicar) {
+            hicar_reconnect_stop();
+            // hfp_ignore_income_connect = 1;
+            // bt_hci_event_connection_timeout(NULL);
+            // user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL);
+            break;
+        }
+        user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL);
         my_cmd_err_send(MY_CMD_OK, 0, 0);
-
         break;
     case MY_RECONNECT_PHONE:
         printf(">>> --- MY_RECONNECT_PHONE --- <<<\n");
@@ -1163,9 +1188,9 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         break;
 
     case MY_CARPLAY_RECONN:
-
         printf("--MY_CARPLAY_RECONN--\r\n");
-        reconnect_flag = 1;
+        /* 海奇在 HiCar 模式请求回连时，记录指令来源供蓝牙连接成功后使用。 */
+        reconnect_flag = reconnect_mgr.type == CONNECTIONMODE_Hicar ? MY_CARPLAY_RECONN : 1;
         bt_hci_event_connection_timeout(NULL);
         my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
@@ -1383,21 +1408,21 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         break;
 
     case GX_SET_BT_HFP_ENABLE:
-        printf("--GX_SET_BT_HFP_ENABLE--\r\n");
-        printf("(get_curr_channel_state() & HFP_CH): %d\r\n", (get_curr_channel_state() & HFP_CH));
-        if (cmd_data_tmp[0] == 0) {
-            printf("Disabling HFP...\r\n");
-            user_send_cmd_prepare(USER_CTRL_HFP_DISCONNECT, 0, NULL);
-            hfp_ignore_income_connect = 1;
-        } else {
-            // if (!(get_curr_channel_state() & HFP_CH)) {
-                printf("Enabling HFP...\r\n");
-                user_send_cmd_prepare(USER_CTRL_HFP_CMD_BEGIN, 0, NULL);
-                hfp_ignore_income_connect = 0;
-                bt_hci_event_connection_timeout(NULL);
-            // }
-        }
-        my_cmd_err_send(MY_CMD_OK, 0, 0);
+        // printf("--GX_SET_BT_HFP_ENABLE--\r\n");
+        // printf("(get_curr_channel_state() & HFP_CH): %d\r\n", (get_curr_channel_state() & HFP_CH));
+        // if (cmd_data_tmp[0] == 0) {
+        //     printf("Disabling HFP...\r\n");
+        //     user_send_cmd_prepare(USER_CTRL_HFP_DISCONNECT, 0, NULL);
+        //     hfp_ignore_income_connect = 1;
+        // } else {
+        //     // if (!(get_curr_channel_state() & HFP_CH)) {
+        //     printf("Enabling HFP...\r\n");
+        //     user_send_cmd_prepare(USER_CTRL_HFP_CMD_BEGIN, 0, NULL);
+        //     hfp_ignore_income_connect = 0;
+        //         // bt_hci_event_connection_timeout(NULL);
+        //     // }
+        // }
+        // my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
 
     case GX_GET_BT_CALLING_SCO_STATUS:
@@ -1423,30 +1448,13 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         }
         void gx_set_pin_code(char *pin_code);
         gx_set_pin_code(cmd_data_tmp);
-
-        
-        // extern u8 phone_addr_temp1[6];
-        // if(BT_CONNCTION_FLAG ==1){
-        //     hicar_reconnect_start(phone_addr_temp1);
-        //     my_cmd_err_send(MY_CMD_OK, 0, 0);
-        // }else{
-        //     printf("BT_CONNCTION_FLAG is not 1\r\n");
-        //     my_cmd_err_send(MY_CMD_ERR, 0x05, 1);
-        // }
-        
         break;
 
     case GX_SET_HICAR_RECONNECT:
         printf("--GX_SET_HICAR_RECONNECT--\r\n");
-        extern u8 phone_addr_temp1[6];
-        if(BT_CONNCTION_FLAG ==1){
+            extern u8 phone_addr_temp1[6];
             hicar_reconnect_start(phone_addr_temp1);
             my_cmd_err_send(MY_CMD_OK, 0, 0);
-        }else{
-            printf("BT_CONNCTION_FLAG is not 1\r\n");
-            my_cmd_err_send(MY_CMD_ERR, 0x05, 1);
-        }
-        
         break;
 
     case GX_GET_BT_CONN_PINCODE:
@@ -1678,6 +1686,20 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
  *****************************/
 
 #define MAX_FRAME_SIZE 1536//1024
+/* L&L_AI：串口异常诊断开关；只增加观测，不改变验帧或丢弃策略。 */
+#ifndef HICAR_UART_DIAG_DEBUG
+#define HICAR_UART_DIAG_DEBUG 1
+#endif
+#if HICAR_UART_DIAG_DEBUG
+#define UART_DIAG(...) printf(__VA_ARGS__)
+#else
+#define UART_DIAG(...) ((void)0)
+#endif
+/* 每次上电最多详细打印 8 次异常，防止打印拖慢收数放大故障。 */
+static u32 uart_diag_fail_count;
+static u32 uart_diag_overflow_bytes;
+static u32 uart_diag_resync_bytes;
+static u16 uart_diag_last_rx_len;
 #define QUEUE_SIZE 2048
 
 static u8 g_rx_queue[QUEUE_SIZE];
@@ -1693,6 +1715,10 @@ static bool g_in_frame = false;
 // 初始化
 void uart_queue_init(void)
 {
+    uart_diag_fail_count = 0;
+    uart_diag_overflow_bytes = 0;
+    uart_diag_resync_bytes = 0;
+    uart_diag_last_rx_len = 0;
     g_queue_head = 0;
     g_queue_tail = 0;
     g_queue_count = 0;
@@ -1707,6 +1733,7 @@ static void queue_push(u8 data)
 {
     if (g_queue_count >= QUEUE_SIZE)
     {
+        uart_diag_overflow_bytes++;
         // 队列满，丢弃最早的数据
         g_queue_head = (g_queue_head + 1) % QUEUE_SIZE;
         g_queue_count--;
@@ -1759,7 +1786,12 @@ static void queue_remove(u16 count)
     g_queue_count -= count;
 }
 
-// 计算校验和
+/*
+ * 海奇串口帧按字节排列，多字节字段低位在前。
+ * AC 69 | 总长 2 字节 | 帧编号 1 字节（本工程组帧时填 0）| 命令 1 字节 | 数据长度 2 字节 | 数据 | 校验和 2 字节
+ * 总长包含 8 字节头和 2 字节校验和。计算时从 AC 开始累加，跳过末尾校验和，只保留低 16 位。
+ * 例如总长 737 时应累加前 735 字节，数据区长 727 字节，包含 HiCar 的本地通道号。
+ */
 static u16 calculate_checksum(u8 *data, u16 length)
 {
     u16 sum = 0;
@@ -1770,7 +1802,60 @@ static u16 calculate_checksum(u8 *data, u16 length)
     return sum;
 }
 
-// 验证帧
+/*
+ * BAD 日志中 calc 是本地累加值，recv 是帧尾携带的值，delta 是两者相减后保留的低 16 位。
+ * 例如 0xBDBD - 0xBDF0 得到 -51，打印为 0xFFCD。差值无法定位错误字节。
+ * queue 表示当前队列字节数，last_rx 是最近一次读取的字节数。
+ * overflow_bytes 只统计本解析队列满时挤掉的字节，
+ * resync_bytes 只统计寻找帧头时跳过的非帧头字节，两者都是初始化以来的累计值。
+ * 大帧只打印头 32 和尾 16 字节，避免在收包任务里长时间打印。
+ */
+static void uart_diag_bad_frame(u8 *frame, u16 length, u16 qsize)
+{
+    uart_diag_fail_count++;
+#if HICAR_UART_DIAG_DEBUG
+    u16 sum;
+    u16 received;
+    u16 declared;
+    u16 payload;
+    u16 i;
+    u8 a, b;
+    if (uart_diag_fail_count > 8 || length < 8) {
+        return;
+    }
+    sum = calculate_checksum(frame, length);
+    received = frame[length - 2] | (frame[length - 1] << 8);
+    declared = frame[2] | (frame[3] << 8);
+    payload = frame[6] | (frame[7] << 8);
+    UART_DIAG("[HiCar][UART][BAD] t=%u n=%u cmd=0x%02X len=%u declared=%u payload=%u expected=%d queue=%u last_rx=%u\n",
+              sys_timer_get_ms(), uart_diag_fail_count, frame[5], length, declared,
+              payload, (int)length - 10, qsize, uart_diag_last_rx_len);
+    UART_DIAG("[HiCar][UART][BAD] calc=0x%04X recv=0x%04X delta=0x%04X overflow_bytes=%u resync_bytes=%u head=%u tail=%u\n",
+              sum, received, (u16)(sum - received), uart_diag_overflow_bytes,
+              uart_diag_resync_bytes, g_queue_head, g_queue_tail);
+    UART_DIAG("[HiCar][UART][BAD] first bytes:\n");
+    put_buf(frame, length < 32 ? length : 32);
+    if (length > 32) {
+        UART_DIAG("[HiCar][UART][BAD] last 16 bytes:\n");
+        put_buf(frame + length - 16, 16);
+    }
+    /* 查找队列中的下一个帧头位置，辅助判断丢字节或帧边界错位。 */
+    for (i = 1; i + 1 < qsize; i++) {
+        if (queue_peek(i, &a) && queue_peek(i + 1, &b) && a == 0xAC && b == 0x69) {
+            UART_DIAG("[HiCar][UART][BAD] next AC69 offset=%u (candidate only)\n", i);
+            break;
+        }
+    }
+    if (i + 1 >= qsize) {
+        UART_DIAG("[HiCar][UART][BAD] no next AC69 in queue\n");
+    }
+    if (uart_diag_fail_count == 8) {
+        UART_DIAG("[HiCar][UART][BAD] detail limit reached\n");
+    }
+#endif
+}
+
+/* 先检查帧头和总长度，再比较校验和。通过后由 process_frame() 单独核对数据区长度。 */
 static bool validate_frame(u8 *frame, u16 length)
 {
     if (length < 8)
@@ -1783,6 +1868,7 @@ static bool validate_frame(u8 *frame, u16 length)
         return false;
 
     u16 calculated_sum = calculate_checksum(frame, length);
+    /* 低字节在前，例如帧尾 F0 BD 表示 0xBDF0。 */
     u16 received_sum = frame[length - 2] | (frame[length - 1] << 8);
 
     return calculated_sum == received_sum;
@@ -1882,7 +1968,13 @@ static void process_queue(void)
                 }
                 else
                 {
-                    // 帧验证失败，丢弃第一个字节
+                    /*
+                     * 当前候选帧不会交给 process_frame()，因此也不会转发给手机。
+                     * 这个分支只记录错误并重新找帧头，未发送协议中的校验错误应答 ACK_ERR_CHECKSUM。
+                     * 只跳过队首的 AC，再逐字节寻找下一个 AC 69。若长度字段已损坏，
+                     * 按声明长度整段跳过可能连下一帧也丢掉。日志中的 1 byte 指本次移动量。
+                     */
+                    uart_diag_bad_frame(frame, frame_len, qsize);
                     printf("Frame validation failed, discarding 1 byte\n");
                     queue_remove(1);
                     continue;
@@ -1890,8 +1982,7 @@ static void process_queue(void)
             }
             else
             {
-                // 帧不完整，等待更多数据
-                /* 仅打印大包等待状态，避免普通短帧导致日志过多。 */
+                /* 例如队列已有 112 字节、声明总长 737，就保留这 112 字节，等后续数据再验帧。 */
                 if (frame_len >= 512) {
                     printf("[HiCar][UART] wait complete frame: have=%d expect=%d\n",
                            qsize, frame_len);
@@ -1902,6 +1993,7 @@ static void process_queue(void)
         else
         {
             // 不是帧头，丢弃第一个字节
+            uart_diag_resync_bytes++;
             queue_remove(1);
         }
     }
@@ -1910,6 +2002,8 @@ static void process_queue(void)
 // 接收数据入口
 void uart_data_received(u8 *data, u16 data_len)
 {
+    /* 仅记录接收块长度；溢出按字节累计，在失败诊断中统一输出。 */
+    uart_diag_last_rx_len = data_len;
     // 将数据推入队列
     for (u16 i = 0; i < data_len; i++)
     {
@@ -1944,7 +2038,7 @@ void uart_queue_status(void)
 void my_cmd_data_send(u8 cmd, u8 *data, u16 data_len)
 {
     u8 buffer_return[1024] = {0};
-    
+
     int pkg_len_return = gx_ble_hid_pack_frame(cmd, data, data_len, buffer_return); // 组包
 
     put_buf(buffer_return, pkg_len_return);

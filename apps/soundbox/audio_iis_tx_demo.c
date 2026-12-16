@@ -3,8 +3,8 @@
  *							AUDIO_IIS_TX_DEMO
  * File  : audio_iis_tx_demo.c
  * By    :
- * Notes : iis¡§o?3?demo : adc->iis_tx
- * Usage : ?¡§2app_main()?D|¨¬??¡§??????¡§|2a¡§o?????¨º?¡§|
+ * Notes : iisï¿½ï¿½o?3?demo : adc->iis_tx
+ * Usage : ?ï¿½ï¿½2app_main()?D|ï¿½ï¿½??ï¿½ï¿½??????ï¿½ï¿½|2aï¿½ï¿½o?????ï¿½ï¿½?ï¿½ï¿½|
  *
  ****************************************************************
  */
@@ -27,10 +27,10 @@
 extern struct audio_adc_hdl adc_hdl;
 extern ALINK_PARM alink0_param;
 
-#define ADC_TEST_CH_NUM        	1	/*??¨¬3?|¨¬??¨¢???¡§?2¡§|?¡§¡ä¡§a?¡ì|¨¬¡§¡è(max = 2)*/
-#define ADC_TEST_BUF_NUM        2	/*2¡§|?¡§¡äbuf¡§oy*/
-//#define ADC_TEST_IRQ_POINTS     256	/*2¡§|?¡§¡ä?D??|¨¬?¡§oy?¨º?D¡§¡§¡§¡ãa?¡§2IIS?D??|¨¬?¡§oy?¡§¡è¡§a?*/
-#define ADC_TEST_IRQ_POINTS     256	/*2¡§|?¡§¡ä?D??|¨¬?¡§oy?¨º?D¡§¡§¡§¡ãa?¡§2IIS?D??|¨¬?¡§oy?¡§¡è¡§a?*/
+#define ADC_TEST_CH_NUM        	1	/*??ï¿½ï¿½3?|ï¿½ï¿½??ï¿½ï¿½???ï¿½ï¿½?2ï¿½ï¿½|?ï¿½ï¿½ï¿½ä¡§a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(max = 2)*/
+#define ADC_TEST_BUF_NUM        2	/*2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½bufï¿½ï¿½oy*/
+//#define ADC_TEST_IRQ_POINTS     256	/*2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½?D??|ï¿½ï¿½?ï¿½ï¿½oy?ï¿½ï¿½?Dï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½a?ï¿½ï¿½2IIS?D??|ï¿½ï¿½?ï¿½ï¿½oy?ï¿½ï¿½ï¿½è¡§a?*/
+#define ADC_TEST_IRQ_POINTS     256	/*2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½?D??|ï¿½ï¿½?ï¿½ï¿½oy?ï¿½ï¿½?Dï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½a?ï¿½ï¿½2IIS?D??|ï¿½ï¿½?ï¿½ï¿½oy?ï¿½ï¿½ï¿½è¡§a?*/
 #define ADC_TEST_BUFS_SIZE      (ADC_TEST_CH_NUM * ADC_TEST_BUF_NUM * ADC_TEST_IRQ_POINTS)
 
 //#define ADC_2_IIS_TX_CBUF_LEN   1024 * 2
@@ -63,10 +63,10 @@ int my_sw_src_init(u32 in_sr, u32 out_sr)
     sw_src_buf = zalloc(sw_src_need_buf);
     ASSERT(sw_src_buf);
     RS_PARA_STRUCT rs_para_obj;
-    rs_para_obj.nch = 1;//¡§a?¡ì|¨¬¡§¡è¡§oy
+    rs_para_obj.nch = 1;//ï¿½ï¿½a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½è¡§oy
 
     rs_para_obj.new_insample = in_sr;
-    rs_para_obj.new_outsample = out_sr; //¡§|¡§¡§??2¡§|?¡§¡ä?¡§o
+    rs_para_obj.new_outsample = out_sr; //ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½?ï¿½ï¿½o
     printf("sw src,in = %d,out = %d\n", rs_para_obj.new_insample, rs_para_obj.new_outsample);
     sw_src_api->open(sw_src_buf, &rs_para_obj);
     return 0;
@@ -165,59 +165,59 @@ int adc_2_iis_tx_demo_open(u16 sr)
     // my_drc_creat();
 
     int ret = 0;
-    ret = audio_adc_mic_open(&adc_2_iis_tx->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);      //??¡§¡ã?amic2¡§|?¡§¡ä¡§a?¡ì|¨¬¡§¡è
-    ret = audio_adc_mic_set_gain(&adc_2_iis_tx->mic_ch, 3);                           //10 MIC_GAINDT??|¨¬?     //¡§|¡§¡§??mic??¡§¡ã?
-    audio_mic_0dB_en(1);                                                    //
-    ret = audio_adc_mic_set_sample_rate(&adc_2_iis_tx->mic_ch, 16000);            //mic 3?¡§o???£¤ ¡§|¡§¡§??mic2¡§|?¡§¡ä?¡§o
-    ret = audio_adc_mic_set_buffs(&adc_2_iis_tx->mic_ch, adc_2_iis_tx->adc_buf, ADC_TEST_IRQ_POINTS * 2, ADC_TEST_BUF_NUM);   //¡§|¡§¡§??2¡§|?¡§¡äbufo¡§a3?¨¨?¡§¡§
+    ret = audio_adc_mic_open(&adc_2_iis_tx->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);      //??ï¿½ï¿½ï¿½ï¿½?amic2ï¿½ï¿½|?ï¿½ï¿½ï¿½ä¡§a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+    ret = audio_adc_mic_set_gain(&adc_2_iis_tx->mic_ch, 3);                           //10 MIC_GAINDT??|ï¿½ï¿½?     //ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??mic??ï¿½ï¿½ï¿½ï¿½?
+    audio_mic_0dB_en(0);                                                    //
+    ret = audio_adc_mic_set_sample_rate(&adc_2_iis_tx->mic_ch, 16000);            //mic 3?ï¿½ï¿½o???ï¿½ï¿½ ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??mic2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½?ï¿½ï¿½o
+    ret = audio_adc_mic_set_buffs(&adc_2_iis_tx->mic_ch, adc_2_iis_tx->adc_buf, ADC_TEST_IRQ_POINTS * 2, ADC_TEST_BUF_NUM);   //ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½bufoï¿½ï¿½a3?ï¿½ï¿½?ï¿½ï¿½ï¿½ï¿½
 
     adc_2_iis_tx->adc_output.handler = adc_output_handle;
-    audio_adc_add_output_handler(&adc_hdl, &adc_2_iis_tx->adc_output);      //?¨¢?¨¦2¡§¡é adc2¡§|?¡§¡ä¡§o?3???|¨¬??o?£¤¡§oy
+    audio_adc_add_output_handler(&adc_hdl, &adc_2_iis_tx->adc_output);      //?ï¿½ï¿½?ï¿½ï¿½2ï¿½ï¿½ï¿½ï¿½ adc2ï¿½ï¿½|?ï¿½ï¿½ï¿½ä¡§o?3???|ï¿½ï¿½??o?ï¿½ï¿½ï¿½ï¿½oy
     extern void aec_test();
-    aec_test();     //¡§?¡§a?¡§?AEC
+    aec_test();     //ï¿½ï¿½?ï¿½ï¿½a?ï¿½ï¿½?AEC
 
     //iis
-    alink_init(&alink0_param);      //iis 3?¡§o???£¤????
-    alink_channel_init(ALINK1_PORTA, TCFG_IIS_OUTPUT_DATAPORT_SEL, ALINK_DIR_TX, iis_output_handle);    //iis¡§o?3?¡§a?¡ì|¨¬¡§¡è3?¡§o???£¤
+    alink_init(&alink0_param);      //iis 3?ï¿½ï¿½o???ï¿½ï¿½????
+    alink_channel_init(ALINK1_PORTA, TCFG_IIS_OUTPUT_DATAPORT_SEL, ALINK_DIR_TX, iis_output_handle);    //iisï¿½ï¿½o?3?ï¿½ï¿½a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½3?ï¿½ï¿½o???ï¿½ï¿½
 
     return 0;
 }
 
 int adc_2_iis_tx_demo_start()
 {
-    audio_adc_mic_start(&adc_2_iis_tx->mic_ch); //????£¤mic2¡§|?¡§¡ä
-    // printf("%d", adc_2_iis_tx->mic_ch);         //mic¡§a?¡ì|¨¬¡§¡è
+    audio_adc_mic_start(&adc_2_iis_tx->mic_ch); //????ï¿½ï¿½mic2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½
+    // printf("%d", adc_2_iis_tx->mic_ch);         //micï¿½ï¿½a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     alink_start(ALINK1_PORTA);
 }
 
 int adc_2_iis_tx_demo_close(void)
 {
     if (!adc_2_iis_tx) {
-        return -1;  // Î´³õÊ¼»¯»òÒÑ¾­¹Ø±Õ
+        return -1;  // Î´ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½Ñ¾ï¿½ï¿½Ø±ï¿½
     }
 
-    // 1. ÏÈÒÆ³ýADC»Øµ÷º¯Êý
+    // 1. ï¿½ï¿½ï¿½Æ³ï¿½ADCï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½
     if (&adc_2_iis_tx->adc_output) {
         audio_adc_del_output_handler(&adc_hdl, &adc_2_iis_tx->adc_output);
     }
 
-    // 2. ¹Ø±ÕADC MICÍ¨µÀ
+    // 2. ï¿½Ø±ï¿½ADC MICÍ¨ï¿½ï¿½
     if (&adc_2_iis_tx->mic_ch) {
         audio_adc_mic_close(&adc_2_iis_tx->mic_ch);
     }
 
-    // 3. ¹Ø±ÕIISÊä³öÍ¨µÀ£¨¼ÙÉèÓÐ¶ÔÓ¦µÄ¹Ø±Õº¯Êý£©
-    // Èç¹ûÏµÍ³ÓÐalink_channel_closeº¯Êý£º
+    // 3. ï¿½Ø±ï¿½IISï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½Ó¦ï¿½Ä¹Ø±Õºï¿½ï¿½ï¿½ï¿½ï¿½
+    // ï¿½ï¿½ï¿½ÏµÍ³ï¿½ï¿½alink_channel_closeï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     alink_uninit(&alink0_param);
     // alink_channel_close(ALINK1_PORTA, TCFG_IIS_OUTPUT_DATAPORT_SEL, ALINK_DIR_TX);
 
-    // »òÕßÈç¹ûÖ»ÓÐÍ£Ö¹º¯Êý£º
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö»ï¿½ï¿½Í£Ö¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     // alink_stop(ALINK1_PORTA, ALINK_DIR_TX);
 
-    // »òÕßÈç¹ûÓÐ¶ÔÓ¦µÄIIS¹Ø±Õº¯Êý£º
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð¶ï¿½Ó¦ï¿½ï¿½IISï¿½Ø±Õºï¿½ï¿½ï¿½ï¿½ï¿½
     // iis_output_close();
 
-    // 4. Èç¹ûÖ®Ç°ÓÐ¿ªÆôAEC£¬¿ÉÄÜÐèÒª¹Ø±Õ
+    // 4. ï¿½ï¿½ï¿½Ö®Ç°ï¿½Ð¿ï¿½ï¿½ï¿½AECï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½Ø±ï¿½
     audio_aec_close();
 
     if (sw_src_buf) {
@@ -226,18 +226,18 @@ int adc_2_iis_tx_demo_close(void)
         sw_src_api = NULL;
     }
 
-    // 5. Èç¹û¿ªÆôÁËDRC£¬ÐèÒª¹Ø±Õ
+    // 5. ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½DRCï¿½ï¿½ï¿½ï¿½Òªï¿½Ø±ï¿½
 
-    // 6. ÊÍ·Å»º³åÇøÄÚ´æ
+    // 6. ï¿½Í·Å»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´ï¿½
     if (adc_2_iis_tx->buf) {
         free(adc_2_iis_tx->buf);
         adc_2_iis_tx->buf = NULL;
     }
 
-    // 7. ÊÍ·ÅcbufÏà¹Ø×ÊÔ´£¨Èç¹ûÓÐÇåÀíº¯ÊýµÄ»°£©
+    // 7. ï¿½Í·ï¿½cbufï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä»ï¿½ï¿½ï¿½
     cbuf_clear(&adc_2_iis_tx->cbuf);
 
-    // 8. ÊÍ·Å½á¹¹Ìå±¾Éí
+    // 8. ï¿½Í·Å½á¹¹ï¿½å±¾ï¿½ï¿½
     free(adc_2_iis_tx);
     adc_2_iis_tx = NULL;
 
@@ -257,8 +257,8 @@ static int my_aec_output_hdl(s16 *data, u16 len)
 
 void aec_test()
 {
-    // audio_aec_open(16000, 0xff, my_aec_output_hdl); //AEC_MODE_REDUCE      //??¡§¡ã?aAEC??¨º?¡§|
-    audio_aec_open(16000, -1, my_aec_output_hdl); //AEC_MODE_REDUCE      //??¡§¡ã?aAEC??¨º?¡§|
+    // audio_aec_open(16000, 0xff, my_aec_output_hdl); //AEC_MODE_REDUCE      //??ï¿½ï¿½ï¿½ï¿½?aAEC??ï¿½ï¿½?ï¿½ï¿½|
+    audio_aec_open(16000, -1, my_aec_output_hdl); //AEC_MODE_REDUCE      //??ï¿½ï¿½ï¿½ï¿½?aAEC??ï¿½ï¿½?ï¿½ï¿½|
     my_sw_src_init(16000, 48000);
 }
 
@@ -266,7 +266,7 @@ u8 my_mic_gain = 0;
 void my_set_mic_gain(u8 gain)
 {
     my_mic_gain = gain;
-    audio_adc_mic_set_gain(&adc_2_iis_tx->mic_ch, gain);                           //10 MIC_GAINDT??|¨¬?     //¡§|¡§¡§??mac??¡§¡ã?
+    audio_adc_mic_set_gain(&adc_2_iis_tx->mic_ch, gain);                           //10 MIC_GAINDT??|ï¿½ï¿½?     //ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??mac??ï¿½ï¿½ï¿½ï¿½?
 
 }
 
@@ -289,20 +289,20 @@ void my_set_mic_gain(u8 gain)
 //     // void my_drc_creat();
 //     // my_drc_creat();
 
-//     audio_adc_mic_open(&adc_2_iis_tx->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);      //??¡§¡ã?amic2¡§|?¡§¡ä¡§a?¡ì|¨¬¡§¡è
-//     audio_adc_mic_set_gain(&adc_2_iis_tx->mic_ch, gain);                           //10 MIC_GAINDT??|¨¬?     //¡§|¡§¡§??mac??¡§¡ã?
+//     audio_adc_mic_open(&adc_2_iis_tx->mic_ch, AUDIO_ADC_MIC_CH, &adc_hdl);      //??ï¿½ï¿½ï¿½ï¿½?amic2ï¿½ï¿½|?ï¿½ï¿½ï¿½ä¡§a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+//     audio_adc_mic_set_gain(&adc_2_iis_tx->mic_ch, gain);                           //10 MIC_GAINDT??|ï¿½ï¿½?     //ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??mac??ï¿½ï¿½ï¿½ï¿½?
 //     audio_mic_0dB_en(0);                                                    //
-//     audio_adc_mic_set_sample_rate(&adc_2_iis_tx->mic_ch, 16000);            //mic 3?¡§o???£¤ ¡§|¡§¡§??mic2¡§|?¡§¡ä?¡§o
-//     audio_adc_mic_set_buffs(&adc_2_iis_tx->mic_ch, adc_2_iis_tx->adc_buf, ADC_TEST_IRQ_POINTS * 2, ADC_TEST_BUF_NUM);   //¡§|¡§¡§??2¡§|?¡§¡äbufo¡§a3?¨¨?¡§¡§
+//     audio_adc_mic_set_sample_rate(&adc_2_iis_tx->mic_ch, 16000);            //mic 3?ï¿½ï¿½o???ï¿½ï¿½ ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??mic2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½?ï¿½ï¿½o
+//     audio_adc_mic_set_buffs(&adc_2_iis_tx->mic_ch, adc_2_iis_tx->adc_buf, ADC_TEST_IRQ_POINTS * 2, ADC_TEST_BUF_NUM);   //ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½??2ï¿½ï¿½|?ï¿½ï¿½ï¿½ï¿½bufoï¿½ï¿½a3?ï¿½ï¿½?ï¿½ï¿½ï¿½ï¿½
 
 //     adc_2_iis_tx->adc_output.handler = adc_output_handle;
-//     audio_adc_add_output_handler(&adc_hdl, &adc_2_iis_tx->adc_output);      //?¨¢?¨¦2¡§¡é adc2¡§|?¡§¡ä¡§o?3???|¨¬??o?£¤¡§oy
+//     audio_adc_add_output_handler(&adc_hdl, &adc_2_iis_tx->adc_output);      //?ï¿½ï¿½?ï¿½ï¿½2ï¿½ï¿½ï¿½ï¿½ adc2ï¿½ï¿½|?ï¿½ï¿½ï¿½ä¡§o?3???|ï¿½ï¿½??o?ï¿½ï¿½ï¿½ï¿½oy
 //     extern void aec_test();
-//     aec_test();     //¡§?¡§a?¡§?AEC
+//     aec_test();     //ï¿½ï¿½?ï¿½ï¿½a?ï¿½ï¿½?AEC
 
 //     //iis
-//     alink_init(&alink0_param);      //iis 3?¡§o???£¤????
-//     alink_channel_init(ALINK1_PORTA, TCFG_IIS_OUTPUT_DATAPORT_SEL, ALINK_DIR_TX, iis_output_handle);    //iis¡§o?3?¡§a?¡ì|¨¬¡§¡è3?¡§o???£¤
+//     alink_init(&alink0_param);      //iis 3?ï¿½ï¿½o???ï¿½ï¿½????
+//     alink_channel_init(ALINK1_PORTA, TCFG_IIS_OUTPUT_DATAPORT_SEL, ALINK_DIR_TX, iis_output_handle);    //iisï¿½ï¿½o?3?ï¿½ï¿½a?ï¿½ï¿½|ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½3?ï¿½ï¿½o???ï¿½ï¿½
 
 //     return 0;
 // }
