@@ -112,6 +112,8 @@ void get_random_number(u8 *ptr, u8 len);
 extern void bt_get_vm_mac_addr(u8 *addr);
 extern u8 get_max_sys_vol(void);
 extern const char *bt_get_local_name();
+const char *ble_get_local_name(void);
+int ble_set_local_name(u8 *name, u16 len);
 extern u16 bt_get_tws_device_indicate(u8 *tws_device_indicate);
 const char *bt_get_local_name();
 extern void bt_update_mac_addr(u8 *addr);

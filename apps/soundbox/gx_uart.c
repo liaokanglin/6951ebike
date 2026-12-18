@@ -946,62 +946,24 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
 
     case GX_SET_HID_DEVICE_NAME:
         printf("cmd b2 set hid ble name ....\r\n"); // 打印日志：收到设置 HID 蓝牙名称的指令
-        u8 name_buf[32] = {0};                      // 定义 32 字节大小的缓冲区用于存放新名称，并初始化为 0
-
-        /* 1. 校验命令数据长度 */
-        if(nfuart->cmd_len == 0)
         {
-            printf("set name len is 0 \r\n");       // 长度为 0，打印错误日志
-            my_cmd_err_send(MY_CMD_ERR, 0x05, 1);   // 发送错误响应状态（错误码 0x05）
-            break;                                  // 跳出 switch 分支
+            int changed = ble_set_local_name(cmd_data_tmp, nfuart->cmd_len);
+            if (changed < 0) {
+                my_cmd_err_send(MY_CMD_ERR, 0x05, 1);
+                break;
+            }
+            if (changed) {
+                extern void gx_ble_name_set(void);
+                gx_ble_name_set();
+            }
+            my_cmd_err_send(MY_CMD_OK, 0, 0);
         }
-
-        /* 2. 拷贝名称数据并防范溢出 */
-        // 注意：此处若 nfuart->cmd_len > 32 会导致缓冲区溢出，建议增加长度限定：
-        // memcpy(name_buf, cmd_data_tmp, nfuart->cmd_len > 31 ? 31 : nfuart->cmd_len);
-        memcpy(name_buf, cmd_data_tmp, nfuart->cmd_len); // 将接收到的指令数据拷贝到 name_buf 数组中
-
-        /* 3. 校验指针（注：栈上静态数组 name_buf 不可能为 NULL，此处条件永远为假） */
-        if(name_buf == NULL)
-        {
-            printf("set name_buf is null\r\n");
-            my_cmd_err_send(MY_CMD_ERR, 0x05, 1);
-            break;
-        }
-
-        /* 4. 打印当前名称与新名称的比对结果 */
-        printf("memcmp(name_buf,ble_get_local_name() : %d\n", memcmp(name_buf, ble_get_local_name(), nfuart->cmd_len));
-
-        /* 5. 检查设置的名称是否与当前本地蓝牙名称相同 */
-        if (memcmp(name_buf, ble_get_local_name(), nfuart->cmd_len) == 0)
-        {
-            printf("name is same \r\n");            // 名称相同，无需重复设置
-            // 注意：若这里直接 break，可能需要考虑是否要向上位机补发 MY_CMD_OK 响应
-            break;
-        }
-
-        /* 6. 将新名称写入系统配置（非易失性存储 Flash/NVRAM） */
-        syscfg_write(CFG_BLE_NAME, name_buf, nfuart->cmd_len);
-
-        // 以下注释掉的代码为通过复位 CPU 使配置生效的方式
-        // u8 hc_cpureset = 1;
-        // syscfg_write(CFG_HQ_CPU_RESET_FLAG, &hc_cpureset, sizeof(u8));
-        // os_time_dly(50);
-        // cpu_reset();
-
-        /* 7. 动态更新蓝牙广播名称/配置 */
-        void gx_ble_name_set();                     // 声明设置蓝牙名称的函数原型
-        gx_ble_name_set();                          // 调用函数使新蓝牙名称生效
-
-        /* 8. 返回成功响应 */
-        my_cmd_err_send(MY_CMD_OK, 0, 0);           // 向上位机发送指令执行成功的响应
         break;
 
     case GX_GET_HID_DEVICE_NAME:
         printf("cmd b3 get hid ble name ....\r\n");
-        char *hc_ble_name;
-        hc_ble_name = ble_get_local_name();
-        my_cmd_data_send(GX_SEND_HID_DEVICE_NAME, hc_ble_name, strlen(hc_ble_name));
+        const char *hc_ble_name = ble_get_local_name();
+        my_cmd_data_send(GX_SEND_HID_DEVICE_NAME, (u8 *)hc_ble_name, strlen(hc_ble_name));
         my_cmd_err_send(MY_CMD_OK, 0, 0);
 
         break;

@@ -34,6 +34,7 @@ int custom_ble_adv_data_set(BLE_ADV_TYPE adv_type, u8 *data, u8 len)
     }
     else if(adv_type == BLE_ADV_TYPE_RSP)
     {
+        custom_ble_rsp_data.host_supplied = 1;
         custom_ble_rsp_data.rsp_len = len;
         memcpy(custom_ble_rsp_data.rsp_data, data, len);
     }

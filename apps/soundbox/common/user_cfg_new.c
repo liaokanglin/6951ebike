@@ -152,9 +152,40 @@ const char *bt_get_local_name()
     return (const char *)(bt_cfg.edr_name);
 }
 
-const char *ble_get_local_name()
+const char *ble_get_local_name(void)
 {
-    return (const char *)(bt_cfg.ble_name);
+    return (const char *)bt_cfg.ble_name;
+}
+
+// B2 accepts a raw name or a zero-padded string.
+int ble_set_local_name(u8 *name, u16 len)
+{
+    if (!len || len > LOCAL_NAME_LEN) {
+        return -1;
+    }
+    while (len && !name[len - 1]) {
+        len--;
+    }
+    if (!len || len >= LOCAL_NAME_LEN) {
+        return -1;
+    }
+    for (u16 i = 0; i < len; i++) {
+        if (!name[i]) {
+            return -1;
+        }
+    }
+    if (strlen(ble_get_local_name()) == len && !memcmp(bt_cfg.ble_name, name, len)) {
+        return 0;
+    }
+    u8 value[LOCAL_NAME_LEN] = {0};
+    memcpy(value, name, len);
+    int written = syscfg_write(CFG_BLE_NAME, value, len + 1);
+    if (written != len + 1) {
+        log_info("BLE name write failed (%d)\n", written);
+        return -1;
+    }
+    memcpy(bt_cfg.ble_name, value, sizeof(value));
+    return 1;
 }
 
 char gx_pincode[5] = "0000";

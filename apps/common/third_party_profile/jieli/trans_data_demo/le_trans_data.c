@@ -151,7 +151,7 @@ static u8 scan_rsp_data[ADV_RSP_PACKET_MAX];//max is 31
 /* #define adv_data       &att_ram_buffer[0] */
 /* #define scan_rsp_data  &att_ram_buffer[32] */
 
-static char gap_device_name[BT_NAME_LEN_MAX] = "jl_ble_test";
+static char gap_device_name[BT_NAME_LEN_MAX + 1] = "jl_ble_test";
 static u8 gap_device_name_len = 0; //名字长度，不包含结束符
 static u8 ble_work_state = 0;      //ble 状态变化
 static u8 adv_ctrl_en;             //广播控制
@@ -1579,25 +1579,24 @@ void ble_module_enable(u8 en)
 }
 static const char ble_ext_name[] = "(BLE)";
 
+static void update_gap_name(void)
+{
+    const char *name = ble_get_local_name();
+    const u8 suffix_len = sizeof(ble_ext_name) - 1;
+    u8 len = strlen(name);
+    if (len > BT_NAME_LEN_MAX - suffix_len) {
+        len = BT_NAME_LEN_MAX - suffix_len;
+    }
+    memcpy(gap_device_name, name, len);
+    memcpy(gap_device_name + len, ble_ext_name, sizeof(ble_ext_name));
+    gap_device_name_len = len + suffix_len;
+    log_info("ble name(%d): %s \n", gap_device_name_len, gap_device_name);
+}
+
 void bt_ble_init(void)
 {
     log_info("***** ble_init******\n");
-    char *name_p;
-    u8 ext_name_len = sizeof(ble_ext_name) - 1;
-
-    // name_p = bt_get_local_name();
-    name_p =ble_get_local_name();
-    gap_device_name_len = strlen(name_p);
-    if (gap_device_name_len > BT_NAME_LEN_MAX - ext_name_len) {
-        gap_device_name_len = BT_NAME_LEN_MAX - ext_name_len;
-    }
-
-    //增加后缀，区分名字
-    memcpy(gap_device_name, name_p, gap_device_name_len);
-    memcpy(&gap_device_name[gap_device_name_len], "(BLE)", ext_name_len);
-    gap_device_name_len += ext_name_len;
-
-    log_info("ble name(%d): %s \n", gap_device_name_len, gap_device_name);
+    update_gap_name();
 
     set_ble_work_state(BLE_ST_INIT_OK);
     extern u8 hc_reset_source;
@@ -1695,23 +1694,18 @@ void user_hid_data_send(u8 report_id,u8*buff,u16 len)
 }
 
 
-void gx_ble_name_set()    
+void gx_ble_name_set(void)
 {
-    BI_OFF_APP();
-    char *name_p;
-    u8 ext_name_len = sizeof(ble_ext_name) - 1; // 获取扩展名长度
-    name_p = ble_get_local_name();              // 获取 BLE 本地名称
-    gap_device_name_len = strlen(name_p);       // 计算名称长度
-    if (gap_device_name_len > BT_NAME_LEN_MAX - ext_name_len) { // 检查长度限制
-        gap_device_name_len = BT_NAME_LEN_MAX - ext_name_len;   // 截断
+    update_gap_name();
+    if (custom_ble_rsp_data.host_supplied) {
+        return;
     }
-    //增加后缀，区分名字
-    memcpy(gap_device_name, name_p, gap_device_name_len);                       // 复制原名称
-    memcpy(&gap_device_name[gap_device_name_len], "(BLE)", ext_name_len);       // 复制后缀
-    gap_device_name_len += ext_name_len;                                        // 更新总长度
-
-    log_info("ble name(%d): %s \n", gap_device_name_len, gap_device_name);      // 打印日志
-    BT_ON_APP();
+    custom_ble_rsp_data_init();
+    // An idle or connected device picks up the new response on its next advertising start.
+    if (get_ble_work_state() == BLE_ST_ADV && !con_handle && adv_ctrl_en) {
+        bt_ble_adv_enable(0);
+        bt_ble_adv_enable(1);
+    }
 }
 #endif
 

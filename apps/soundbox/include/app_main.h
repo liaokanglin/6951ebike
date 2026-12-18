@@ -259,6 +259,7 @@ extern ble_adv_data_t custom_ble_adv_data;
 typedef struct {
     u8 rsp_len;        // 数据长度
     u8 rsp_data[32];   // 响应数据
+    u8 host_supplied;
 } ble_rsp_data_t;
 extern ble_rsp_data_t custom_ble_rsp_data;
 
