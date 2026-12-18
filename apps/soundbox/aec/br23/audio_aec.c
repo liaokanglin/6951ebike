@@ -12,6 +12,7 @@
 #include "app_config.h"
 #include "audio_config.h"
 #include "aec_user.h"
+#include "audio_dec_bt.h"
 #include "media/includes.h"
 #include "media/audio_eq_drc_apply.h"
 #include "circular_buf.h"
@@ -89,11 +90,18 @@ const u8 CONST_ANS_VERSION = ANS_V200;
  *点烟器/单工模式需要做延时估计
  *其他的暂时不需要做
  */
-#if ((TCFG_APP_FM_EMITTER_EN) || TCFG_AEC_SIMPLEX)
+#if ((TCFG_APP_FM_EMITTER_EN) || TCFG_AEC_SIMPLEX || TCFG_IIS_ENABLE)
 const u8 CONST_AEC_DLY_EST = 1;
 #else
 const u8 CONST_AEC_DLY_EST = 0;
 #endif
+
+/* IIS 和 eSCO 分别在打开 AEC 前设置延时估计。 */
+static u8 aec_dly_est_en = 0;
+void audio_aec_set_dly_est(u8 en)
+{
+    aec_dly_est_en = en;
+}
 
 /*
  *AEC复杂等级，等级越高，ram和mips越大，适应性越好
@@ -127,7 +135,7 @@ extern void mem_state_dump();
 
 __attribute__((weak))u32 usb_mic_is_running()
 {
-    return 0;
+    return 48000;
 }
 
 /*复用lmp rx buf(一般通话的时候复用)
@@ -215,6 +223,69 @@ struct audio_aec_hdl *aec_hdl = NULL;
 struct audio_aec_hdl aec_handle;
 #endif
 
+/* 只在 eSCO 专用入口打开时置位，不用蓝牙连接状态判断旁路。 */
+static u8 bt_aec_active;
+
+#if BT_AEC_DEBUG_ENABLE
+struct bt_aec_level {
+    u32 bytes;
+    u32 frames;
+    u32 abs_sum;
+};
+struct bt_aec_stats {
+    struct bt_aec_level rx, mic, out;
+    u32 probe, post, enc_bytes, short_write, in_error;
+};
+static struct bt_aec_stats bt_stats;
+static u16 bt_stats_timer;
+
+/* 16 位 PCM 的平均绝对幅度；中断内只累计，不打印、不分配内存。 */
+static void bt_aec_measure(struct bt_aec_level *level, const s16 *data, u16 len)
+{
+    if (!data || len < 2) {
+        return;
+    }
+    u32 sum = 0;
+    for (u16 i = 0; i < len / 2; ++i) {
+        int sample = data[i];
+        sum += sample < 0 ? -sample : sample;
+    }
+    local_irq_disable();
+    level->bytes += len;
+    level->frames++;
+    level->abs_sum += sum;
+    local_irq_enable();
+}
+
+void bt_aec_diag_downlink(const s16 *data, u16 len)
+{
+    if (bt_aec_active) {
+        bt_aec_measure(&bt_stats.rx, data, len);
+    }
+}
+
+static u32 bt_aec_avg(const struct bt_aec_level *level)
+{
+    return level->bytes >= 2 ? level->abs_sum / (level->bytes / 2) : 0;
+}
+
+static void bt_aec_report(void *priv)
+{
+    struct bt_aec_stats s;
+    local_irq_disable();
+    s = bt_stats;
+    memset(&bt_stats, 0, sizeof(bt_stats));
+    local_irq_enable();
+    /* RX 是解码下行，不代表库内部实际读到的 DAC 参考信号。 */
+    printf("[BT_AEC] bypass=%d dac_sr=%d avg(rx/mic/out)=%u/%u/%u\n",
+           BT_AEC_BYPASS, app_audio_output_samplerate_get(),
+           bt_aec_avg(&s.rx), bt_aec_avg(&s.mic), bt_aec_avg(&s.out));
+    printf("[BT_AEC] frames(mic/probe/post/out)=%u/%u/%u/%u bytes(mic/out/enc)=%u/%u/%u in_err=%u short=%u\n",
+           s.mic.frames, s.probe, s.post, s.out.frames, s.mic.bytes,
+           s.out.bytes, s.enc_bytes, s.in_error, s.short_write);
+}
+#endif
+
 extern int esco_adc_mic_en();
 void audio_aec_ref_start(u8 en)
 {
@@ -275,6 +346,11 @@ static int ul_eq_output(void *priv, void *data, u32 len)
 */
 static int audio_aec_probe(s16 *data, u16 len)
 {
+#if BT_AEC_DEBUG_ENABLE
+    if (bt_aec_active) {
+        bt_stats.probe++;
+    }
+#endif
 #if AEC_DCCS_EN
     if (aec_hdl->dccs_eq) {
         audio_eq_run(aec_hdl->dccs_eq, data, len);
@@ -295,6 +371,11 @@ static int audio_aec_probe(s16 *data, u16 len)
 */
 static int audio_aec_post(s16 *data, u16 len)
 {
+#if BT_AEC_DEBUG_ENABLE
+    if (bt_aec_active) {
+        bt_stats.post++;
+    }
+#endif
 #if AEC_UL_EQ_EN
     if (aec_hdl->ul_eq) {
         audio_eq_run(aec_hdl->ul_eq, data, len);
@@ -324,10 +405,24 @@ static void sys_memory_trace(void)
 *********************************************************************
 */
 extern void esco_enc_resume(void);
+static int bt_aec_queue_pcm(s16 *outdat, u16 outlen)
+{
+    u16 wlen = cbuf_write(&aec_hdl->output_cbuf, outdat, outlen);
+#if BT_AEC_DEBUG_ENABLE
+    if (bt_aec_active) {
+        bt_aec_measure(&bt_stats.out, outdat, outlen);
+        if (wlen != outlen) {
+            bt_stats.short_write++;
+        }
+    }
+#endif
+    (void)wlen;
+    esco_enc_resume();
+    return outlen;
+}
+
 static int audio_aec_output(s16 *data, u16 len)
 {
-    u16 outlen = len;
-    s16 *outdat = data;
 #if CVP_MEM_TRACE_ENABLE
     sys_memory_trace();
 #endif/*CVP_MEM_TRACE_ENABLE*/
@@ -351,10 +446,7 @@ static int audio_aec_output(s16 *data, u16 len)
         }
     }
 
-    u16 wlen = cbuf_write(&aec_hdl->output_cbuf, outdat, outlen);
-    /* printf("wlen:%d-%d-%d-%d\n",wlen, outlen, len,aec_hdl->output_cbuf.data_len); */
-
-    esco_enc_resume();
+    bt_aec_queue_pcm(data, len);
 #if 1
     static u32 aec_output_max = 0;
     if (aec_output_max < aec_hdl->output_cbuf.data_len) {
@@ -362,9 +454,6 @@ static int audio_aec_output(s16 *data, u16 len)
         y_printf("o_max:%d", aec_output_max);
     }
 #endif
-    if (wlen != outlen) {
-        // putchar('F');
-    }
     return len;
 }
 
@@ -410,6 +499,11 @@ int audio_aec_output_read(s16 *buf, u16 len)
         return -EINVAL;
     }
     u16 rlen = cbuf_read(&aec_hdl->output_cbuf, buf, len);
+#if BT_AEC_DEBUG_ENABLE
+    if (bt_aec_active) {
+        bt_stats.enc_bytes += rlen;
+    }
+#endif
     if (rlen == 0) {
         //putchar('N');
     }
@@ -431,69 +525,51 @@ static void dumpModulaStatus(int EnableBit)
         printf("%s : %s\n", CVP_ModuleName[i], CVP_ModuleStatus[((EnableBit & k) != 0)]);
     }
 }
-/*
-*********************************************************************
-*                  Audio AEC Parameters
-* Description: AEC模块配置参数
-* Arguments  : p	参数指针
-* Return	 : None.
-* Note(s)    : 读取配置文件成功，则使用配置文件的参数配置，否则使用默
-*			   认参数配置
-*********************************************************************
-*/
-static void audio_aec_param_read_config(struct aec_s_attr *p)
+/* 已建立 eSCO 解码器时使用蓝牙参数。USB MIC 仍使用通用参数及自身模块掩码。 */
+static void audio_aec_param_read_config(struct aec_s_attr *p, s16 enablebit)
 {
     AEC_CONFIG cfg;
+    u8 bt_call = bt_phone_dec_is_running();
+    u8 is_iis = !bt_call && enablebit < 0;
+    audio_aec_load_profile(&cfg, is_iis);
+    printf("AEC profile=%s dly_est=%d\n", bt_call ? "BT_ESCO" : (is_iis ? "IIS" : "CUSTOM"), p->dly_est);
+    p->AGC_NDT_fade_in_step = cfg.ndt_fade_in;
+    p->AGC_NDT_fade_out_step = cfg.ndt_fade_out;
+    p->AGC_DT_fade_in_step = cfg.dt_fade_in;
+    p->AGC_DT_fade_out_step = cfg.dt_fade_out;
+    p->AGC_NDT_max_gain = cfg.ndt_max_gain;
+    p->AGC_NDT_min_gain = cfg.ndt_min_gain;
+    p->AGC_NDT_speech_thr = cfg.ndt_speech_thr;
+    p->AGC_DT_max_gain = cfg.dt_max_gain;
+    p->AGC_DT_min_gain = cfg.dt_min_gain;
+    p->AGC_DT_speech_thr = cfg.dt_speech_thr;
+    p->AGC_echo_present_thr = cfg.echo_present_thr;
+    p->AEC_DT_AggressiveFactor = cfg.aec_dt_aggress;
+    p->AEC_RefEngThr = cfg.aec_refengthr;
+    p->ES_AggressFactor = cfg.es_aggress_factor;
+    p->ES_MinSuppress = cfg.es_min_suppress;
+    p->ES_Unconverge_OverDrive = cfg.es_min_suppress;
+    p->ANS_AggressFactor = cfg.ans_aggress;
+    p->ANS_MinSuppress = cfg.ans_suppress;
 #if (TCFG_AUDIO_CVP_NS_MODE == CVP_DNS_MODE)
-    int ret = syscfg_read(CFG_SMS_DNS_ID, &cfg, sizeof(AEC_CONFIG));
-#else
-    int ret = syscfg_read(CFG_AEC_ID, &cfg, sizeof(AEC_CONFIG));
+    p->DNS_OverDrive = cfg.ans_aggress;
+    p->DNS_GainFloor = cfg.ans_suppress;
+    p->DNS_Loudness = 1.0f;
+    extern void put_float(double fv);
+    printf("DNS_OverDrive:");
+    put_float(p->DNS_OverDrive);
+    printf("DNS_GainFloor:");
+    put_float(p->DNS_GainFloor);
 #endif/*TCFG_AUDIO_CVP_NS_MODE*/
-    if (ret == sizeof(AEC_CONFIG)) {
-        log_info("audio_aec read config ok\n");
-        p->AGC_NDT_fade_in_step = cfg.ndt_fade_in;
-        p->AGC_NDT_fade_out_step = cfg.ndt_fade_out;
-        p->AGC_DT_fade_in_step = cfg.dt_fade_in;
-        p->AGC_DT_fade_out_step = cfg.dt_fade_out;
-        p->AGC_NDT_max_gain = cfg.ndt_max_gain;
-        p->AGC_NDT_min_gain = cfg.ndt_min_gain;
-        p->AGC_NDT_speech_thr = cfg.ndt_speech_thr;
-        p->AGC_DT_max_gain = cfg.dt_max_gain;
-        p->AGC_DT_min_gain = cfg.dt_min_gain;
-        p->AGC_DT_speech_thr = cfg.dt_speech_thr;
-        p->AGC_echo_present_thr = cfg.echo_present_thr;
-        p->AEC_DT_AggressiveFactor = cfg.aec_dt_aggress;
-        p->AEC_RefEngThr = cfg.aec_refengthr;
-        p->ES_AggressFactor = cfg.es_aggress_factor;
-        p->ES_MinSuppress = cfg.es_min_suppress;
-        p->ES_Unconverge_OverDrive = cfg.es_min_suppress;
-        p->ANS_AggressFactor = cfg.ans_aggress;
-        p->ANS_MinSuppress = cfg.ans_suppress;
-#if (TCFG_AUDIO_CVP_NS_MODE == CVP_DNS_MODE)
-        p->DNS_OverDrive = cfg.ans_aggress;
-        p->DNS_GainFloor = cfg.ans_suppress;
-        p->DNS_Loudness = 1.0f;
-        extern void put_float(double fv);
-        printf("DNS_OverDrive:");
-        put_float(p->DNS_OverDrive);
-        printf("DNS_GainFloor:");
-        put_float(p->DNS_GainFloor);
-#endif/*TCFG_AUDIO_CVP_NS_MODE*/
-        //dumpModulaStatus(cfg.aec_mode);
-        p->EnableBit = (cfg.aec_mode & AEC_MODE_ADVANCE);
-        if (p->EnableBit == 0) {
-            p->toggle = 0;
-            printf("cvp toggle off\n");
-        }
-        if ((cfg.aec_mode & AGC_EN) == 0) {
-            p->agc_en = (cfg.aec_mode & AGC_EN) ? 1 : 0;
-        }
-        p->ul_eq_en = cfg.ul_eq_en;
-        printf("aec_mode:%x,agc_en:%d,ul_eq_en:%d\n", cfg.aec_mode, p->agc_en, p->ul_eq_en);
-        //aec_param_dump(p);
-    } else {
-        log_error("read audio_aec param err:%x", ret);
+    p->EnableBit = (cfg.aec_mode & AEC_MODE_ADVANCE);
+    if (p->EnableBit == 0) {
+        p->toggle = 0;
+        printf("cvp toggle off\n");
     }
+    p->agc_en = !!(cfg.aec_mode & AGC_EN);
+    p->ul_eq_en = cfg.ul_eq_en;
+    printf("aec_mode:%x,agc_en:%d,ul_eq_en:%d\n", cfg.aec_mode, p->agc_en, p->ul_eq_en);
+    aec_param_dump(p);
 }
 
 /*
@@ -584,22 +660,25 @@ int audio_aec_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16
     aec_param->wn_gain = 331;
     aec_param->SimplexTail = AEC_SIMPLEX_TAIL;
     aec_param->SimplexThr = AEC_SIMPLEX_THR;
-#if ((TCFG_APP_FM_EMITTER_EN) || TCFG_AEC_SIMPLEX)
-    aec_param->dly_est = 0;
-#else
-    aec_param->dly_est = 0;
-#endif/*DLY_EST config*/
+    aec_param->dly_est = aec_dly_est_en;
 
     aec_param->dst_delay = 50;
     aec_param->aec_probe = audio_aec_probe;
     aec_param->aec_post = audio_aec_post;
     aec_param->output_handle = audio_aec_output;
-    aec_param->ref_sr  = usb_mic_is_running();
-    if (aec_param->ref_sr == 0) {
+    /* eSCO 的 DAC 参考跟随通话采样率（8/16 kHz），不使用 USB MIC 的默认值。 */
+    bt_aec_active = !out_hdl && enablebit < 0 && bt_phone_dec_is_running();
+    if (bt_aec_active) {
         aec_param->ref_sr = sample_rate;
+    } else {
+        aec_param->ref_sr = usb_mic_is_running();
+        if (aec_param->ref_sr == 0) {
+            aec_param->ref_sr = sample_rate;
+        }
     }
 
-    audio_aec_param_read_config(aec_param);
+    audio_aec_param_read_config(aec_param, enablebit);
+
     if (enablebit >= 0) {
         aec_param->EnableBit = enablebit;
     }
@@ -678,15 +757,41 @@ int audio_aec_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16
     }
 #endif/*AEC_DCCS_EN*/
 
-    //aec_param->toggle = 1;
-    //aec_param->EnableBit = AEC_MODULE_BIT;
-    //aec_param_dump(aec_param);
-
+#if BT_AEC_DEBUG_ENABLE
+    if (bt_aec_active) {
+        memset(&bt_stats, 0, sizeof(bt_stats));
+        printf("[BT_AEC] bypass=%d compiled=%d sr=%u ref_sr=%u way=%u dly_est=%u dst=%u hw=%u\n",
+               BT_AEC_BYPASS, AEC_TOGGLE, sample_rate, aec_param->ref_sr,
+               aec_param->output_way, aec_param->dly_est, aec_param->dst_delay,
+               aec_param->hw_delay_offset);
+    }
+#endif
 #if AEC_TOGGLE
-    aec_open(aec_param);
+    if (!(BT_AEC_BYPASS && bt_aec_active)) {
+        /* 本版库未明确约定返回值，结合 probe/post 和编码器取数判断运行情况。 */
+        int init_ret = aec_open(aec_param);
+#if BT_AEC_DEBUG_ENABLE
+        if (bt_aec_active) {
+            printf("[BT_AEC] init_raw=0x%x\n", (unsigned)init_ret);
+        }
+#endif
+        (void)init_ret;
+    }
+#endif
+#if BT_AEC_DEBUG_ENABLE
+    if (bt_aec_active) {
+        bt_stats_timer = sys_timer_add(NULL, bt_aec_report, 2000);
+        if (!bt_stats_timer) {
+            printf("[BT_AEC] timer failed\n");
+        }
+    }
 #endif
     mem_stats();
-    printf("audio_aec_open succ\n");
+    if (bt_aec_active) {
+        printf("[BT_AEC] open done, bypass=%d\n", BT_AEC_BYPASS);
+    } else {
+        printf("audio_aec_open succ\n");
+    }
     return 0;
 }
 
@@ -701,6 +806,7 @@ int audio_aec_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16
 */
 int audio_aec_init(u16 sample_rate)
 {
+    audio_aec_set_dly_est(1);   /* eSCO 通话开启延时估计 */
     return audio_aec_open(sample_rate, -1, NULL);
 }
 
@@ -719,6 +825,13 @@ void audio_aec_close(void)
     struct aec_s_attr *aec_param;
     if (aec_hdl) {
         aec_hdl->start = 0;
+#if BT_AEC_DEBUG_ENABLE
+        if (bt_stats_timer) {
+            sys_timer_del(bt_stats_timer);
+            bt_stats_timer = 0;
+            bt_aec_report(NULL);
+        }
+#endif
 
         aec_param = &aec_hdl->attr;
         if (aec_param->wideband) {
@@ -737,8 +850,11 @@ void audio_aec_close(void)
         clock_set_cur();
 
 #if AEC_TOGGLE
-        aec_close();
+        if (!(BT_AEC_BYPASS && bt_aec_active)) {
+            aec_close();
+        }
 #endif/*AEC_TOGGLE*/
+        bt_aec_active = 0;
 #if AEC_DCCS_EN
         if (aec_hdl->dccs_eq) {
             audio_dec_eq_close(aec_hdl->dccs_eq);
@@ -772,12 +888,29 @@ void audio_aec_close(void)
 void audio_aec_inbuf(s16 *buf, u16 len)
 {
     if (aec_hdl && aec_hdl->start) {
+#if BT_AEC_DEBUG_ENABLE
+        if (bt_aec_active) {
+            bt_aec_measure(&bt_stats.mic, buf, len);
+        }
+#endif
+#if BT_AEC_BYPASS
+        if (bt_aec_active) {
+            /* 直接复制 PCM，避免输出淡入、清零逻辑改写共享 ADC 输入。 */
+            bt_aec_queue_pcm(buf, len);
+            return;
+        }
+#endif
 #if AEC_TOGGLE
         if (aec_hdl->inbuf_clear_cnt) {
             aec_hdl->inbuf_clear_cnt--;
             memset(buf, 0, len);
         }
         int ret = aec_in_data((u8 *)buf, len);
+#if BT_AEC_DEBUG_ENABLE
+        if (bt_aec_active && ret < 0) {
+            bt_stats.in_error++;
+        }
+#endif
         if (ret == -1) {
 #if (AUDIO_OUTPUT_WAY == AUDIO_OUTPUT_WAY_DAC)
             /* log_info("fill dac data\n");
@@ -807,7 +940,7 @@ void audio_aec_inbuf(s16 *buf, u16 len)
 */
 void audio_aec_refbuf(s16 *buf, u16 len)
 {
-    if (aec_hdl && aec_hdl->start) {
+    if (aec_hdl && aec_hdl->start && !(BT_AEC_BYPASS && bt_aec_active)) {
 #if AEC_TOGGLE
         aec_ref_data((u8 *)buf, len);
 #endif/*AEC_TOGGLE*/

@@ -2241,6 +2241,11 @@ void bt_status_phone_out(struct bt_event *bt)
    @note
 */
 /*----------------------------------------------------------------------------*/
+/* 蓝牙通话接通时的本地最低档位，0 禁用。保留静音，接通后仍跟随手机调节。 */
+#define BT_CALL_START_MIN_VOL  10
+#if BT_CALL_START_MIN_VOL < 0 || BT_CALL_START_MIN_VOL > 15
+#error "BT_CALL_START_MIN_VOL must be 0..15"
+#endif
 void bt_status_phone_active(struct bt_event *bt)
 {
     ui_update_status(STATUS_PHONE_ACTIV);
@@ -2261,16 +2266,24 @@ void bt_status_phone_active(struct bt_event *bt)
     bt_user_priv_var.phone_num_flag = 0;
     bt_user_priv_var.phone_con_sync_num_ring = 0;
     bt_user_priv_var.phone_con_sync_ring = 0;
-    bt_user_priv_var.phone_vol = 15;
-    /* log_debug("phone_active:%d\n", app_var.call_volume); */
 #ifdef PHONE_CALL_DEFAULT_MAX_VOL
+    bt_user_priv_var.phone_vol = 15;
     bt_user_priv_var.set_call_vol_flag |= BIT(1);
     if ((BIT(1) | BIT(2)) == bt_user_priv_var.set_call_vol_flag) {
         app_audio_set_volume(APP_AUDIO_STATE_CALL, 15, 1);
         sys_timeout_add(NULL, phone_sync_vol, 1200);
     }
 #else
-    app_audio_set_volume(APP_AUDIO_STATE_CALL, app_var.call_volume, 1);
+    int start_vol = app_var.call_volume;
+    if (start_vol > 0 && start_vol < BT_CALL_START_MIN_VOL) {
+        start_vol = BT_CALL_START_MIN_VOL;
+    }
+    if (start_vol > 15) {
+        start_vol = 15;
+    }
+    printf("[BT_VOL] active saved=%d local=%d dac_max=%d\n",
+           app_var.call_volume, start_vol, app_var.aec_dac_gain);
+    app_audio_set_volume(APP_AUDIO_STATE_CALL, start_vol, 1);
 #endif
 }
 u8 gx_call_phonenumber[20] = {0};
@@ -2570,6 +2583,7 @@ void bt_status_call_vol_change(struct bt_event *bt)
     u8 volume = bt->value;  //app_audio_get_max_volume() * bt->value / 15;
     u8 call_status = get_call_status();
     bt_user_priv_var.phone_vol = bt->value;
+    printf("[BT_VOL] sync phone=%d status=%d\n", volume, call_status);
     if ((call_status == BT_CALL_ACTIVE) || (call_status == BT_CALL_OUTGOING) || app_var.siri_stu) {
         app_audio_set_volume(APP_AUDIO_STATE_CALL, volume, 1);
     } else if (call_status != BT_CALL_HANGUP) {

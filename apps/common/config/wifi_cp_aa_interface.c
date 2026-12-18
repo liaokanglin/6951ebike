@@ -715,6 +715,9 @@ void carplay_bluetooth_init()
     if(switch_ble_mac_hicar == 1){
         switch_to_carplay_mode();
     }
+    user_send_cmd_prepare(USER_CTRL_DISCONNECTION_HCI, 0, NULL); // 断开当前所有蓝牙连接
+    user_send_cmd_prepare(USER_CTRL_WRITE_SCAN_DISABLE, 0, NULL);
+    user_send_cmd_prepare(USER_CTRL_WRITE_CONN_DISABLE, 0, NULL);
     BTSrv_IF_clearAllSdpRfcommUuid();
     uuid_bufffer_clean();
 

@@ -137811,11 +137811,12 @@
 	"app_config.h"
 	"debug.h"
 
-1777453986 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\aec\br23\audio_aec.c
+1797563368 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\aec\br23\audio_aec.c
 	"system/includes.h"
 	"app_config.h"
 	"audio_config.h"
 	"aec_user.h"
+	"audio_dec_bt.h"
 	"media/includes.h"
 	"media/audio_eq_drc_apply.h"
 	"circular_buf.h"
@@ -137824,7 +137825,7 @@
 	"audio_effect/audio_eff_default_parm.h"
 	"debug.h"
 
-1649407413 c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\include\aec_user.h
+1797564174 c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\include\aec_user.h
 	"generic/typedef.h"
 	"user_cfg.h"
 	"commproc.h"
@@ -137865,7 +137866,7 @@
 	"generic/typedef.h"
 	"app_config.h"
 
-1796889325 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\audio_iis_tx_demo.c
+1797559578 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\audio_iis_tx_demo.c
 	"media/includes.h"
 	"app_config.h"
 	"audio_config.h"
@@ -139201,7 +139202,7 @@
 
 1788761536 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\car_app\carplay.c
 
-1797404108 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\car_app\hicar.c
+1797414035 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\car_app\hicar.c
 	"system/includes.h"
 	"app_config.h"
 	"bt_common.h"
@@ -139317,7 +139318,7 @@
 	"audio_config.h"
 	"tone_player.h"
 
-1777454227 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\common\user_cfg_new.c
+1797559674 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\common\user_cfg_new.c
 	"app_config.h"
 	"user_cfg.h"
 	"fs.h"
@@ -139330,6 +139331,7 @@
 	"audio_config.h"
 	"asm/pwm_led.h"
 	"aec_user.h"
+	"aec_profiles.h"
 	"app_power_manage.h"
 	"debug.h"
 	"fm_emitter/fm_emitter_manage.h"
@@ -140253,7 +140255,7 @@
 	"key_event_deal.h"
 	"audio_recorder_mix.h"
 
-1797400563 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\task_manager\bt\bt.c
+1797507388 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\task_manager\bt\bt.c
 	"system/includes.h"
 	"media/includes.h"
 	"app_config.h"
@@ -141465,7 +141467,7 @@
 
 1604051956 c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\include\common\resample_api.h
 
-1649407413 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\cpu\br23\audio_dec\audio_dec_bt.c
+1797562101 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\cpu\br23\audio_dec\audio_dec_bt.c
 	"asm/includes.h"
 	"media/includes.h"
 	"system/includes.h"
@@ -142291,7 +142293,7 @@
 1604051956 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\cpu\br23\ui_driver\ui_common.c
 	"includes.h"
 
-1797405829 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\common\config\wifi_cp_aa_interface.c
+1797475125 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\common\config\wifi_cp_aa_interface.c
 	"system/includes.h"
 	"app_config.h"
 	"btcontroller_config.h"
@@ -142301,7 +142303,7 @@
 	"debug.h"
 	"app_main.h"
 
-1797400259 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\gx_uart.c
+1797410393 source:c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\gx_uart.c
 	"btstack/bluetooth.h"
 	"system/includes.h"
 	"asm/uart_dev.h"
@@ -142318,4 +142320,7 @@
 	"media/audio_eq.h"
 	"asm/mcpwm.h"
 	"uart_update.h"
+
+1797561079 c:\users\yyy\desktop\tu_and_me\carplay\carlife_aa_carlife_车机公版\sdk\apps\soundbox\include\aec_profiles.h
+	"aec_user.h"
 

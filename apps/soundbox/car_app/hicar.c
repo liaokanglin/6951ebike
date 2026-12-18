@@ -113,7 +113,7 @@ static void hicar_start(u8 *addr, u8 automatic)
 /* 海奇通过 0xD5 或 0xFA 触发的回连走这个入口，只请求 FE35。 */
 void hicar_reconnect_start(u8 *addr)
 {
-    hicar_start(addr, 0);
+    hicar_start(addr, 1);
 }
 
 /* 仅普通自动回连允许补连 FE36。这里的 automatic 指本地触发来源。 */

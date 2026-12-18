@@ -1187,6 +1187,10 @@ static int esco_dec_data_handler(struct audio_stream_entry *entry,
         }
 #endif /*TCFG_ESCO_NOISEGATE*/
 
+#if BT_AEC_DEBUG_ENABLE && (!defined(TCFG_CVP_DEVELOP_ENABLE) || !TCFG_CVP_DEVELOP_ENABLE)
+        /* 仅统计首次交给播放链的解码数据，重试时不重复计数。 */
+        bt_aec_diag_downlink(in->data, in->data_len);
+#endif
     }
 
     out->no_subsequent = 1;

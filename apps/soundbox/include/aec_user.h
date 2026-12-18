@@ -5,8 +5,19 @@
 #include "user_cfg.h"
 #include "commproc.h"
 
-#define AEC_DEBUG_ONLINE	0
+#define AEC_DEBUG_ONLINE	1
 #define AEC_READ_CONFIG		1
+
+/* 蓝牙 eSCO 对照测试：旁路时 MIC 直接送编码缓冲，不经过 AEC/NLP/NS/AGC。 */
+#ifndef BT_AEC_DEBUG_ENABLE
+#define BT_AEC_DEBUG_ENABLE  0
+#endif
+#ifndef BT_AEC_BYPASS
+#define BT_AEC_BYPASS        0
+#endif
+#if BT_AEC_DEBUG_ENABLE && (!defined(TCFG_CVP_DEVELOP_ENABLE) || !TCFG_CVP_DEVELOP_ENABLE)
+void bt_aec_diag_downlink(const s16 *data, u16 len);
+#endif
 
 /*清晰语音处理模块定义*/
 #define AEC_EN				BIT(0)	//回音消除
@@ -74,6 +85,10 @@ int audio_aec_init(u16 sample_rate);
 *********************************************************************
 */
 int audio_aec_open(u16 sample_rate, s16 enablebit, int (*out_hdl)(s16 *data, u16 len));
+
+void audio_aec_set_dly_est(u8 en);
+void audio_aec_load_profile(AEC_CONFIG *cfg, u8 is_iis);
+u8 audio_aec_iis_mic_gain(void);
 
 /*
 *********************************************************************

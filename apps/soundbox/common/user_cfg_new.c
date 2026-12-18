@@ -10,6 +10,7 @@
 #include "audio_config.h"
 #include "asm/pwm_led.h"
 #include "aec_user.h"
+#include "aec_profiles.h"
 #include "app_power_manage.h"
 
 
@@ -212,6 +213,36 @@ u8 get_tone_vol(void)
 }
 #endif
 
+/* 只切换通话配置，其他 syscfg 项仍按原逻辑读取。 */
+void audio_aec_load_profile(AEC_CONFIG *cfg, u8 is_iis)
+{
+#if AEC_USE_CFG_BIN
+#if (TCFG_AUDIO_CVP_NS_MODE == CVP_DNS_MODE)
+    int ret = syscfg_read(CFG_SMS_DNS_ID, cfg, sizeof(*cfg));
+#else
+    int ret = syscfg_read(CFG_AEC_ID, cfg, sizeof(*cfg));
+#endif
+    if (ret == sizeof(*cfg)) {
+        printf("AEC source=BIN mic=%u dac=%u\n", cfg->mic_again, cfg->dac_again);
+        return;
+    }
+    printf("AEC BIN read failed ret=%d, using code\n", ret);
+#endif
+    *cfg = is_iis ? aec_iis_profile : aec_bt_profile;
+    printf("AEC source=CODE mic=%u dac=%u\n", cfg->mic_again, cfg->dac_again);
+}
+
+u8 audio_aec_iis_mic_gain(void)
+{
+#if AEC_USE_CFG_BIN
+    AEC_CONFIG cfg;
+    audio_aec_load_profile(&cfg, 1);
+    return cfg.mic_again;
+#else
+    return aec_iis_profile.mic_again;
+#endif
+}
+
 __BANK_INIT_ENTRY
 void cfg_file_parse(u8 idx)
 {
@@ -300,63 +331,36 @@ void cfg_file_parse(u8 idx)
 #endif
 
     //-----------------------------CFG_AEC_ID------------------------------------//
-    /* g_printf("aec config:\n"); */
-    log_info("aec config:\n");
     AEC_CONFIG aec;
-    ret = syscfg_read(CFG_AEC_ID, &aec, sizeof(AEC_CONFIG));
-    if (ret > 0) {
-        log_info_hexdump(&aec, sizeof(AEC_CONFIG));
-        app_var.aec_mic_gain 	  = aec.mic_again;
-        app_var.aec_dac_gain 	  = aec.dac_again;
-        app_var.aec_mode 	      = aec.aec_mode;
-        app_var.ul_eq_en 	 	  = aec.ul_eq_en;
-        app_var.ndt_fade_in  	  = aec.ndt_fade_in;
-        app_var.ndt_fade_out 	  = aec.ndt_fade_out;
-        app_var.dt_fade_in   	  = aec.dt_fade_in;
-        app_var.dt_fade_out  	  = aec.dt_fade_out;
-        app_var.ndt_max_gain 	  = aec.ndt_max_gain;
-        app_var.ndt_min_gain 	  = aec.ndt_min_gain;
-        app_var.ndt_speech_thr 	  = aec.ndt_speech_thr;
-        app_var.dt_max_gain    	  = aec.dt_max_gain;
-        app_var.dt_min_gain    	  = aec.dt_min_gain;
-        app_var.dt_speech_thr  	  = aec.dt_speech_thr;
-        app_var.echo_present_thr  = aec.echo_present_thr;
-        app_var.aec_dt_aggress    = aec.aec_dt_aggress;
-        app_var.aec_refengthr     = aec.aec_refengthr;
-        app_var.es_aggress_factor = aec.es_aggress_factor;
-        app_var.es_min_suppress   = aec.es_min_suppress;
-        app_var.ans_aggress 	  = aec.ans_aggress;
-        app_var.ans_suppress      = aec.ans_suppress;
+    audio_aec_load_profile(&aec, 0);
+    log_info_hexdump(&aec, sizeof(aec));
+    app_var.aec_mic_gain 	  = aec.mic_again;
+    app_var.aec_dac_gain 	  = aec.dac_again;
+    app_var.aec_mode 	      = aec.aec_mode;
+    app_var.ul_eq_en 	 	  = aec.ul_eq_en;
+    app_var.ndt_fade_in  	  = aec.ndt_fade_in;
+    app_var.ndt_fade_out 	  = aec.ndt_fade_out;
+    app_var.dt_fade_in   	  = aec.dt_fade_in;
+    app_var.dt_fade_out  	  = aec.dt_fade_out;
+    app_var.ndt_max_gain 	  = aec.ndt_max_gain;
+    app_var.ndt_min_gain 	  = aec.ndt_min_gain;
+    app_var.ndt_speech_thr 	  = aec.ndt_speech_thr;
+    app_var.dt_max_gain    	  = aec.dt_max_gain;
+    app_var.dt_min_gain    	  = aec.dt_min_gain;
+    app_var.dt_speech_thr  	  = aec.dt_speech_thr;
+    app_var.echo_present_thr  = aec.echo_present_thr;
+    app_var.aec_dt_aggress    = aec.aec_dt_aggress;
+    app_var.aec_refengthr     = aec.aec_refengthr;
+    app_var.es_aggress_factor = aec.es_aggress_factor;
+    app_var.es_min_suppress   = aec.es_min_suppress;
+    app_var.ans_aggress 	  = aec.ans_aggress;
+    app_var.ans_suppress      = aec.ans_suppress;
 
 #if AEC_READ_CONFIG
 #ifdef CONFIG_MEDIA_ORIGIN_ENABLE
-        aec_cfg_fill(&aec);
+    aec_cfg_fill(&aec);
 #endif/*CONFIG_MEDIA_ORIGIN_ENABLE*/
 #endif/*AEC_READ_CONFIG*/
-    } else {
-        log_debug("read aec err\n");
-        app_var.aec_mic_gain = 3;
-        app_var.aec_dac_gain = 22;
-        app_var.aec_mode = 2;
-        app_var.ul_eq_en = 1;
-        app_var.ndt_fade_in = 1.3f;
-        app_var.ndt_fade_out = 1.3f;
-        app_var.dt_fade_in = 1.3f;
-        app_var.dt_fade_out = 1.3f;
-        app_var.ndt_max_gain = 6;
-        app_var.ndt_min_gain = 3;
-        app_var.ndt_speech_thr = -50.f;
-        app_var.dt_max_gain = 12;
-        app_var.dt_min_gain = 0;
-        app_var.dt_speech_thr = -40.f;
-        app_var.echo_present_thr = -70.f;
-        app_var.aec_dt_aggress = 1;
-        app_var.aec_refengthr = -70.f;
-        app_var.es_aggress_factor = -3.f;
-        app_var.es_min_suppress = 4;
-        app_var.ans_aggress = 1.25f;
-        app_var.ans_suppress = 0.09f;
-    }
     log_info("aec_cfg mic_gain:%d dac_gain:%d", app_var.aec_mic_gain, app_var.aec_dac_gain);
 
     //-----------------------------CFG_MIC_TYPE_ID------------------------------------//

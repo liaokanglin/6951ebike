@@ -1879,6 +1879,7 @@ obj/Release/apps/common/usb/usb_config.o
 -r=obj/Release/apps/common/usb/usb_config.o,log_tag_const_d_USB,l
 obj/Release/apps/common/usb/usb_host_config.o
 obj/Release/apps/soundbox/aec/br23/audio_aec.o
+-r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,audio_aec_set_dly_est,pl
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,usb_mic_is_running,pl
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,zalloc_mux,pl
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,zalloc,l
@@ -1899,6 +1900,7 @@ obj/Release/apps/soundbox/aec/br23/audio_aec.o
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,audio_aec_open,pl
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,mem_stats,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,cbuf_init,l
+-r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,bt_phone_dec_is_running,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,clock_add,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,clock_set_cur,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,eq_get_filter_info,l
@@ -1916,7 +1918,7 @@ obj/Release/apps/soundbox/aec/br23/audio_aec.o
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,audio_eq_run,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,cbuf_write,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,esco_enc_resume,l
--r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,syscfg_read,l
+-r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,audio_aec_load_profile,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,puts,l
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,CONST_AEC_ENABLE,pl
 -r=obj/Release/apps/soundbox/aec/br23/audio_aec.o,CONST_AEC_EXPORT,pl
@@ -1974,12 +1976,12 @@ obj/Release/apps/soundbox/audio_iis_tx_demo.o
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,mic_to_iis,pl
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,my_get_iis_cbuf,pl
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,cbuf_get_data_len,l
--r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,pcm_single_to_dual,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,cbuf_write,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,adc_2_iis_tx_demo_open,pl
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,cbuf_init,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_adc_mic_open,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_adc_mic_set_gain,l
+-r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_aec_iis_mic_gain,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_mic_0dB_en,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_adc_mic_set_sample_rate,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_adc_mic_set_buffs,l
@@ -1997,6 +1999,7 @@ obj/Release/apps/soundbox/audio_iis_tx_demo.o
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,free,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,cbuf_clear,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,aec_test,pl
+-r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_aec_set_dly_est,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,audio_aec_open,l
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,my_set_mic_gain,pl
 -r=obj/Release/apps/soundbox/audio_iis_tx_demo.o,p33_soft_reset,l
@@ -2364,6 +2367,8 @@ obj/Release/apps/soundbox/common/user_cfg_new.o
 -r=obj/Release/apps/soundbox/common/user_cfg_new.o,syscfg_write,l
 -r=obj/Release/apps/soundbox/common/user_cfg_new.o,get_max_sys_vol,pl
 -r=obj/Release/apps/soundbox/common/user_cfg_new.o,get_tone_vol,pl
+-r=obj/Release/apps/soundbox/common/user_cfg_new.o,audio_aec_load_profile,pl
+-r=obj/Release/apps/soundbox/common/user_cfg_new.o,audio_aec_iis_mic_gain,pl
 -r=obj/Release/apps/soundbox/common/user_cfg_new.o,cfg_file_parse,pl
 -r=obj/Release/apps/soundbox/common/user_cfg_new.o,syscfg_read,l
 -r=obj/Release/apps/soundbox/common/user_cfg_new.o,printf_buf,l
@@ -3561,9 +3566,6 @@ obj/Release/apps/soundbox/task_manager/bt/bt.o
 -r=obj/Release/apps/soundbox/task_manager/bt/bt.o,bt_status_phone_menufactuer,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt.o,bt_status_voice_recognition,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt.o,bt_status_avrcp_income_opid,l
--r=obj/Release/apps/soundbox/task_manager/bt/bt.o,hicar_reconnect_start,l
--r=obj/Release/apps/soundbox/task_manager/bt/bt.o,memcmp,l
--r=obj/Release/apps/soundbox/task_manager/bt/bt.o,hicar_auto_reconnect_start,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt.o,bt_hci_event_filter,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt.o,bt_hci_event_inquiry,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt.o,bt_send_pair,l
@@ -3646,6 +3648,7 @@ obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o
 -r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,bt_get_battery_value,pl
 -r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,get_cur_battery_level,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,spp_data_handler,pl
+-r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,aec_debug_online,
 -r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,bt_set_music_device_volume,pl
 -r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,app_check_curr_task,l
 -r=obj/Release/apps/soundbox/task_manager/bt/bt_event_fun.o,set_music_device_volume,l

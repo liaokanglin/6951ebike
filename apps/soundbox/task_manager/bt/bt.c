@@ -905,30 +905,30 @@ static int bt_connction_status_event_handler(struct bt_event *bt)
         }
         if (bt->value && (reconnect_flag == 1 || reconnect_flag == MY_CARPLAY_RECONN))
         {
-            if(reconnect_mgr.type == CONNECTIONMODE_Hicar){
-                u8 host_requested = reconnect_flag == MY_CARPLAY_RECONN;
-                reconnect_flag = 0;
-                hicar_bt_reconnect_delay_cancel();
-                /* 海奇指令在蓝牙连上后立即启动 HiCar，普通回连继续等待 6 秒。 */
-                if (host_requested) {
-                    HICAR_BT_LOG("[HiCar][BT] D5: start reconnect immediately\n");
-                    hicar_reconnect_start(phone_addr_temp1);
-                } else {
-                    /* 保存手机地址并分配本次启动序号，延时结束后再确认仍是同一轮连接。 */
-                    memcpy(hicar_bt_start_addr, phone_addr_temp1, sizeof(hicar_bt_start_addr));
-                    hicar_bt_start_timer = sys_timeout_add((void *)++hicar_bt_start_generation,
-                                                           hicar_bt_reconnect_delayed, 6000);
-                    HICAR_BT_LOG("[HiCar][BT] schedule reconnect in 6000 ms, timer=%u\n",
-                                 hicar_bt_start_timer);
-                    if (!hicar_bt_start_timer) {
-                        HICAR_BT_LOG("[HiCar][BT] delay timer allocation failed, skip reconnect\n");
-                    }
-                }
-            }else{
+            // if(reconnect_mgr.type == CONNECTIONMODE_Hicar){
+            //     u8 host_requested = reconnect_flag == MY_CARPLAY_RECONN;
+            //     reconnect_flag = 0;
+            //     hicar_bt_reconnect_delay_cancel();
+            //     /* 海奇指令在蓝牙连上后立即启动 HiCar，普通回连继续等待 6 秒。 */
+            //     if (host_requested) {
+            //         HICAR_BT_LOG("[HiCar][BT] D5: start reconnect immediately\n");
+            //         hicar_reconnect_start(phone_addr_temp1);
+            //     } else {
+            //         /* 保存手机地址并分配本次启动序号，延时结束后再确认仍是同一轮连接。 */
+            //         memcpy(hicar_bt_start_addr, phone_addr_temp1, sizeof(hicar_bt_start_addr));
+            //         hicar_bt_start_timer = sys_timeout_add((void *)++hicar_bt_start_generation,
+            //                                                hicar_bt_reconnect_delayed, 6000);
+            //         HICAR_BT_LOG("[HiCar][BT] schedule reconnect in 6000 ms, timer=%u\n",
+            //                      hicar_bt_start_timer);
+            //         if (!hicar_bt_start_timer) {
+            //             HICAR_BT_LOG("[HiCar][BT] delay timer allocation failed, skip reconnect\n");
+            //         }
+            //     }
+            // }else{
                 printf("my reconnect flag\r\n");
                 reconnect_flag = 0;
                 stu_rfcomm_reconn_handle(phone_addr_temp1);
-            }
+            // }
         }
 #endif
         printf("PHONE type : %d", gx_get_conn_remote_type());
