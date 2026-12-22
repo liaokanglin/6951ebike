@@ -107,11 +107,11 @@ include_lib/liba/br23/system.a(tff.c.o)
 include_lib/liba/br23/system.a(init.c.o)
                               include_lib/liba/br23/cpu.a(startup.S.o) (boot_info_init)
 include_lib/liba/br23/system.a(puthex.c.o)
-                              obj/Release/apps/common/music/music_id3.o (symbol from plugin) (printf_buf)
+                              obj/Release/apps/common/config/wifi_cp_aa_interface.o (symbol from plugin) (putchar)
 include_lib/liba/br23/system.a(printf-stdarg.c.o)
-                              obj/Release/apps/common/audio/encode/encode_write_file.o (symbol from plugin) (sprintf)
+                              obj/Release/apps/common/audio/audio_digital_vol.o (symbol from plugin) (puts)
 include_lib/liba/br23/system.a(log.c.o)
-                              printf-stdarg.c.o (symbol from plugin) (log_print_time)
+                              obj/Release/cpu/br23/setup.o (symbol from plugin) (log_flush)
 include_lib/liba/br23/system.a(task.c.o)
                               obj/Release/cpu/br23/audio_dec/audio_dec_linein.o (symbol from plugin) (os_current_task)
 include_lib/liba/br23/system.a(timer.c.o)
@@ -3144,7 +3144,7 @@ LOAD include_lib/liba/br23/font.a
 .psram
                 0x01e00100                . = ORIGIN (code0)
 
-.text           0x01e00100    0x7b4ac
+.text           0x01e00100    0x974a4
                 0x01e00100                text_code_begin = .
                 [!provide]                PROVIDE (text_rodata_begin, .)
  *(.startup.text)
@@ -3172,237 +3172,237 @@ LOAD include_lib/liba/br23/font.a
  *(.usr_timer_const)
  *(.usr_timer_code)
  .usr_timer_code
-                0x01e00750      0x372 cpu\br23\tools\sdk.elf.o
+                0x01e00750      0x376 cpu\br23\tools\sdk.elf.o
  *(.timer_const)
  *(.timer_code)
  *(.cbuf_const)
  *(.cbuf_code)
- .cbuf_code     0x01e00ac2      0x1b4 cpu\br23\tools\sdk.elf.o
+ .cbuf_code     0x01e00ac6      0x1b4 cpu\br23\tools\sdk.elf.o
  *(.fm_data_code)
- .fm_data_code  0x01e00c76      0x13c cpu\br23\tools\sdk.elf.o
+ .fm_data_code  0x01e00c7a      0x13c cpu\br23\tools\sdk.elf.o
  *(.fm_data_const)
-                0x01e00db4                . = ALIGN (0x4)
- *fill*         0x01e00db2        0x2 
+                0x01e00db8                . = ALIGN (0x4)
+ *fill*         0x01e00db6        0x2 
  *(.cvsd_const)
- .cvsd_const    0x01e00db4       0x26 cpu\br23\tools\sdk.elf.o
+ .cvsd_const    0x01e00db8       0x26 cpu\br23\tools\sdk.elf.o
  *(.cvsd_code)
- .cvsd_code     0x01e00dda      0x682 cpu\br23\tools\sdk.elf.o
-                0x01e0145c                . = ALIGN (0x4)
-                0x01e0145c                gsensor_dev_begin = .
+ .cvsd_code     0x01e00dde      0x6b0 cpu\br23\tools\sdk.elf.o
+                0x01e01490                . = ALIGN (0x4)
+ *fill*         0x01e0148e        0x2 
+                0x01e01490                gsensor_dev_begin = .
  *(.gsensor_dev)
-                0x01e0145c                gsensor_dev_end = .
-                0x01e0145c                . = ALIGN (0x4)
-                0x01e0145c                hrsensor_dev_begin = .
+                0x01e01490                gsensor_dev_end = .
+                0x01e01490                . = ALIGN (0x4)
+                0x01e01490                hrsensor_dev_begin = .
  *(.hrsensor_dev)
-                0x01e0145c                hrsensor_dev_end = .
-                0x01e0145c                . = ALIGN (0x4)
-                0x01e0145c                fm_dev_begin = .
+                0x01e01490                hrsensor_dev_end = .
+                0x01e01490                . = ALIGN (0x4)
+                0x01e01490                fm_dev_begin = .
  *(.fm_dev)
-                0x01e0145c                fm_dev_end = .
-                0x01e0145c                . = ALIGN (0x4)
-                0x01e0145c                fm_emitter_dev_begin = .
+                0x01e01490                fm_dev_end = .
+                0x01e01490                . = ALIGN (0x4)
+                0x01e01490                fm_emitter_dev_begin = .
  *(.fm_emitter_dev)
  .fm_emitter_dev
-                0x01e0145c       0x2c cpu\br23\tools\sdk.elf.o
-                0x01e01488                fm_emitter_dev_end = .
-                0x01e01488                . = ALIGN (0x4)
-                0x01e01488                tool_interface_begin = .
+                0x01e01490       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e014bc                fm_emitter_dev_end = .
+                0x01e014bc                . = ALIGN (0x4)
+                0x01e014bc                tool_interface_begin = .
  *(.tool_interface)
  .tool_interface
-                0x01e01488        0x8 cpu\br23\tools\sdk.elf.o
-                0x01e01488                eff_adj_target
-                0x01e01490                tool_interface_end = .
-                0x01e01490                . = ALIGN (0x4)
-                0x01e01490                cmd_interface_begin = .
+                0x01e014bc        0x8 cpu\br23\tools\sdk.elf.o
+                0x01e014bc                eff_adj_target
+                0x01e014c4                tool_interface_end = .
+                0x01e014c4                . = ALIGN (0x4)
+                0x01e014c4                cmd_interface_begin = .
  *(.eff_cmd)
- .eff_cmd       0x01e01490      0x190 cpu\br23\tools\sdk.elf.o
-                0x01e01490                an_Eq
-                0x01e01498                an_drc
-                0x01e014a0                aw_Eq
-                0x01e014a8                aw_drc
-                0x01e014b0                change_mode
-                0x01e014b8                dyeq
-                0x01e014c0                echo
-                0x01e014c8                file_p
-                0x01e014d0                file_s
-                0x01e014d8                howling_ps
-                0x01e014e0                inquire
-                0x01e014e8                linein_drc
-                0x01e014f0                linein_eq
-                0x01e014f8                linein_g
-                0x01e01500                lowpass_p
-                0x01e01508                m_cross
-                0x01e01510                m_whole_drc
-                0x01e01518                mh_drc
-                0x01e01520                micDrc0
-                0x01e01528                micDrc1
-                0x01e01530                micDrc2
-                0x01e01538                micDrc3
-                0x01e01540                micDrc4
-                0x01e01548                micEq0
-                0x01e01550                micEq1
-                0x01e01558                micEq2
-                0x01e01560                micEq3
-                0x01e01568                micEq4
-                0x01e01570                mic_g
-                0x01e01578                mic_voice_changer
-                0x01e01580                ml_drc
-                0x01e01588                mm_drc
-                0x01e01590                music_eq
-                0x01e01598                music_eq2
-                0x01e015a0                music_g
-                0x01e015a8                music_hbass_eq
-                0x01e015b0                music_rl_g
-                0x01e015b8                noisegate
-                0x01e015c0                notch_howling
-                0x01e015c8                p_reverb
-                0x01e015d0                ph_Eq
-                0x01e015d8                ph_drc
-                0x01e015e0                pn_Eq
-                0x01e015e8                pw_drc
-                0x01e015f0                resync_begin
-                0x01e015f8                resync_end
-                0x01e01600                rl_drc_p
-                0x01e01608                vbass_h
-                0x01e01610                vbass_prev_g
-                0x01e01618                version
-                0x01e01620                cmd_interface_end = .
-                0x01e01620                . = ALIGN (0x4)
-                0x01e01620                chargeIc_dev_begin = .
+ .eff_cmd       0x01e014c4      0x190 cpu\br23\tools\sdk.elf.o
+                0x01e014c4                an_Eq
+                0x01e014cc                an_drc
+                0x01e014d4                aw_Eq
+                0x01e014dc                aw_drc
+                0x01e014e4                change_mode
+                0x01e014ec                dyeq
+                0x01e014f4                echo
+                0x01e014fc                file_p
+                0x01e01504                file_s
+                0x01e0150c                howling_ps
+                0x01e01514                inquire
+                0x01e0151c                linein_drc
+                0x01e01524                linein_eq
+                0x01e0152c                linein_g
+                0x01e01534                lowpass_p
+                0x01e0153c                m_cross
+                0x01e01544                m_whole_drc
+                0x01e0154c                mh_drc
+                0x01e01554                micDrc0
+                0x01e0155c                micDrc1
+                0x01e01564                micDrc2
+                0x01e0156c                micDrc3
+                0x01e01574                micDrc4
+                0x01e0157c                micEq0
+                0x01e01584                micEq1
+                0x01e0158c                micEq2
+                0x01e01594                micEq3
+                0x01e0159c                micEq4
+                0x01e015a4                mic_g
+                0x01e015ac                mic_voice_changer
+                0x01e015b4                ml_drc
+                0x01e015bc                mm_drc
+                0x01e015c4                music_eq
+                0x01e015cc                music_eq2
+                0x01e015d4                music_g
+                0x01e015dc                music_hbass_eq
+                0x01e015e4                music_rl_g
+                0x01e015ec                noisegate
+                0x01e015f4                notch_howling
+                0x01e015fc                p_reverb
+                0x01e01604                ph_Eq
+                0x01e0160c                ph_drc
+                0x01e01614                pn_Eq
+                0x01e0161c                pw_drc
+                0x01e01624                resync_begin
+                0x01e0162c                resync_end
+                0x01e01634                rl_drc_p
+                0x01e0163c                vbass_h
+                0x01e01644                vbass_prev_g
+                0x01e0164c                version
+                0x01e01654                cmd_interface_end = .
+                0x01e01654                . = ALIGN (0x4)
+                0x01e01654                chargeIc_dev_begin = .
  *(.chargeIc_dev)
-                0x01e01620                chargeIc_dev_end = .
-                0x01e01620                . = ALIGN (0x4)
+                0x01e01654                chargeIc_dev_end = .
+                0x01e01654                . = ALIGN (0x4)
  *(.opcore_table_maskrom)
  *(.bfilt_table_maskroom)
  *(.opcore_maskrom)
  .opcore_maskrom
-                0x01e01620      0x2e2 cpu\br23\tools\sdk.elf.o
+                0x01e01654      0x2e2 cpu\br23\tools\sdk.elf.o
  *(.bfilt_code)
- .bfilt_code    0x01e01902      0x10c cpu\br23\tools\sdk.elf.o
+ .bfilt_code    0x01e01936      0x10c cpu\br23\tools\sdk.elf.o
  *(.bfilt_const)
-                0x01e01a10                . = ALIGN (0x4)
- *fill*         0x01e01a0e        0x2 
-                0x01e01a10                btctler_code_start = .
-                0x01e01a10                BTCTLER_CONTROLLER_CODE_START = .
+                0x01e01a44                . = ALIGN (0x4)
+ *fill*         0x01e01a42        0x2 
+                0x01e01a44                btctler_code_start = .
+                0x01e01a44                BTCTLER_CONTROLLER_CODE_START = .
  *(.bt_rf_const)
- .bt_rf_const   0x01e01a10      0x411 cpu\br23\tools\sdk.elf.o
+ .bt_rf_const   0x01e01a44      0x411 cpu\br23\tools\sdk.elf.o
  *(.bt_rf_code)
- *fill*         0x01e01e21        0x1 
- .bt_rf_code    0x01e01e22     0x17d2 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e01e55        0x1 
+ .bt_rf_code    0x01e01e56     0x17d2 cpu\br23\tools\sdk.elf.o
  *(.vendor_manager_const)
  *(.vendor_manager_code)
  *(.device_manager_const)
  *(.device_manager_code)
  *(.hci_controller_const)
  .hci_controller_const
-                0x01e035f4       0x28 cpu\br23\tools\sdk.elf.o
+                0x01e03628       0x28 cpu\br23\tools\sdk.elf.o
  *(.hci_controller_code)
  .hci_controller_code
-                0x01e0361c      0x84e cpu\br23\tools\sdk.elf.o
+                0x01e03650      0xb48 cpu\br23\tools\sdk.elf.o
  *(.hci_interface_const)
  *(.hci_interface_code)
-                0x0000245a                BTCTLER_CONTROLLER_CODE_SIZE = ABSOLUTE ((. - BTCTLER_CONTROLLER_CODE_START))
-                0x01e03e6a                BTCTLER_LE_CONTROLLER_CODE_START = .
+                0x00002754                BTCTLER_CONTROLLER_CODE_SIZE = ABSOLUTE ((. - BTCTLER_CONTROLLER_CODE_START))
+                0x01e04198                BTCTLER_LE_CONTROLLER_CODE_START = .
  *(.ble_rf_const)
- *fill*         0x01e03e6a        0x2 
- .ble_rf_const  0x01e03e6c       0x24 cpu\br23\tools\sdk.elf.o
+ .ble_rf_const  0x01e04198       0x24 cpu\br23\tools\sdk.elf.o
  *(.ble_rf_code)
- .ble_rf_code   0x01e03e90     0x2502 cpu\br23\tools\sdk.elf.o
+ .ble_rf_code   0x01e041bc     0x2862 cpu\br23\tools\sdk.elf.o
  *(.ble_ll_const)
- *fill*         0x01e06392        0x2 
- .ble_ll_const  0x01e06394       0x90 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e06a1e        0x2 
+ .ble_ll_const  0x01e06a20       0x98 cpu\br23\tools\sdk.elf.o
  *(.ble_ll_code)
- .ble_ll_code   0x01e06424     0x1ed2 cpu\br23\tools\sdk.elf.o
+ .ble_ll_code   0x01e06ab8     0x27f6 cpu\br23\tools\sdk.elf.o
  *(.ble_hci_const)
  .ble_hci_const
-                0x01e082f6       0x19 cpu\br23\tools\sdk.elf.o
+                0x01e092ae       0x19 cpu\br23\tools\sdk.elf.o
  *(.ble_hci_code)
- *fill*         0x01e0830f        0x1 
- .ble_hci_code  0x01e08310      0x652 cpu\br23\tools\sdk.elf.o
-                0x00004af8                BTCTLER_LE_CONTROLLER_CODE_SIZE = ABSOLUTE ((. - BTCTLER_LE_CONTROLLER_CODE_START))
-                0x01e08962                BTCTLER_CL_CODE_START = .
+ *fill*         0x01e092c7        0x1 
+ .ble_hci_code  0x01e092c8      0x672 cpu\br23\tools\sdk.elf.o
+                0x000057a2                BTCTLER_LE_CONTROLLER_CODE_SIZE = ABSOLUTE ((. - BTCTLER_LE_CONTROLLER_CODE_START))
+                0x01e0993a                BTCTLER_CL_CODE_START = .
  *(.bredr_irq)
  *(.bredr_irq_code)
  *(.bredr_irq_const)
  *(.classic_lmp_const)
  .classic_lmp_const
-                0x01e08962       0x14 cpu\br23\tools\sdk.elf.o
+                0x01e0993a       0x14 cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_linkbulk_const)
  *(.classic_lmp_code)
  .classic_lmp_code
-                0x01e08976     0x69be cpu\br23\tools\sdk.elf.o
+                0x01e0994e     0x8640 cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_linkbulk_code)
  *(.classic_hci_const)
  *(.classic_hci_code)
-                0x01e0f334                LMP_ENC_CODE_START = .
+                0x01e11f8e                LMP_ENC_CODE_START = .
  *(.classic_lmp_auth_const)
  .classic_lmp_auth_const
-                0x01e0f334      0x4f0 cpu\br23\tools\sdk.elf.o
+                0x01e11f8e      0x4f0 cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_bigint_const)
  *(.classic_lmp_crypt_const)
  *(.classic_lmp_ecdh_const)
  *(.classic_lmp_hmac_const)
  *(.classic_lmp_auth_code)
  .classic_lmp_auth_code
-                0x01e0f824      0x650 cpu\br23\tools\sdk.elf.o
+                0x01e1247e      0x6ee cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_bigint_code)
  *(.classic_lmp_crypt_code)
  *(.classic_lmp_ecdh_code)
  *(.classic_lmp_hmac_code)
-                0x00000b40                LMP_ENC_CODE_SIZE = ABSOLUTE ((. - LMP_ENC_CODE_START))
+                0x00000bde                LMP_ENC_CODE_SIZE = ABSOLUTE ((. - LMP_ENC_CODE_START))
  *(.classic_rf_const)
  .classic_rf_const
-                0x01e0fe74      0x73d cpu\br23\tools\sdk.elf.o
+                0x01e12b6c      0x73d cpu\br23\tools\sdk.elf.o
  *(.classic_rf_code)
- *fill*         0x01e105b1        0x1 
+ *fill*         0x01e132a9        0x1 
  .classic_rf_code
-                0x01e105b2     0x559a cpu\br23\tools\sdk.elf.o
+                0x01e132aa     0x598a cpu\br23\tools\sdk.elf.o
  *(.classic_bb_const)
  *(.classic_bb_code)
-                0x0000d1ea                BTCTLER_CL_CODE_SIZE = ABSOLUTE ((. - BTCTLER_CL_CODE_START))
-                0x01e15b4c                . = ALIGN (0x4)
+                0x0000f2fa                BTCTLER_CL_CODE_SIZE = ABSOLUTE ((. - BTCTLER_CL_CODE_START))
+                0x01e18c34                . = ALIGN (0x4)
  *(.classic_tws_const)
  *(.classic_tws_code)
  .classic_tws_code
-                0x01e15b4c       0xcc cpu\br23\tools\sdk.elf.o
+                0x01e18c34       0xdc cpu\br23\tools\sdk.elf.o
  *(.classic_tws_code.esco)
  *(.tws_media_sync_code)
  *(.tws_media_sync_const)
  *(.tws_data_forward_code)
  *(.tws_data_forward_const)
-                0x01e15c18                . = ALIGN (0x4)
-                0x01e15c18                tws_func_stub_begin = .
+                0x01e18d10                . = ALIGN (0x4)
+                0x01e18d10                tws_func_stub_begin = .
  *(.tws_func_stub)
  .tws_func_stub
-                0x01e15c18        0x8 cpu\br23\tools\sdk.elf.o
-                0x01e15c20                tws_func_stub_end = .
+                0x01e18d10        0x8 cpu\br23\tools\sdk.elf.o
+                0x01e18d18                tws_func_stub_end = .
  *(.lmp_irq_code)
- .lmp_irq_code  0x01e15c20      0x182 cpu\br23\tools\sdk.elf.o
+ .lmp_irq_code  0x01e18d18      0x19c cpu\br23\tools\sdk.elf.o
  *(.link_bulk_code)
  .link_bulk_code
-                0x01e15da2      0x424 cpu\br23\tools\sdk.elf.o
+                0x01e18eb4      0x51c cpu\br23\tools\sdk.elf.o
  *(.frame_irq_code)
-                0x01e161c8                . = ALIGN (0x4)
- *fill*         0x01e161c6        0x2 
+                0x01e193d0                . = ALIGN (0x4)
  *(.link_task_const)
  .link_task_const
-                0x01e161c8        0x8 cpu\br23\tools\sdk.elf.o
+                0x01e193d0        0x8 cpu\br23\tools\sdk.elf.o
  *(.link_task_code)
  .link_task_code
-                0x01e161d0      0x790 cpu\br23\tools\sdk.elf.o
-                0x01e16960                . = ALIGN (0x4)
+                0x01e193d8      0x7b6 cpu\br23\tools\sdk.elf.o
+                0x01e19b90                . = ALIGN (0x4)
+ *fill*         0x01e19b8e        0x2 
  *(.classic_irq_const)
  *(.classic_irq_code)
-                0x01e16960                . = ALIGN (0x4)
+                0x01e19b90                . = ALIGN (0x4)
  *(.tws_irq_code)
-                0x01e16960                . = ALIGN (0x4)
-                0x01e16960                tws_sync_call_begin = .
+                0x01e19b90                . = ALIGN (0x4)
+                0x01e19b90                tws_sync_call_begin = .
  *(.tws_sync_call)
  .tws_sync_call
-                0x01e16960       0x18 cpu\br23\tools\sdk.elf.o
-                0x01e16978                tws_sync_call_end = .
-                0x01e16978                . = ALIGN (0x4)
-                0x01e16978                tws_sync_channel_begin = .
+                0x01e19b90       0x18 cpu\br23\tools\sdk.elf.o
+                0x01e19ba8                tws_sync_call_end = .
+                0x01e19ba8                . = ALIGN (0x4)
+                0x01e19ba8                tws_sync_channel_begin = .
  *(.tws_sync_channel.0)
  *(.tws_sync_channel.1)
  *(.tws_sync_channel.2)
@@ -3417,410 +3417,409 @@ LOAD include_lib/liba/br23/font.a
  *(.tws_sync_channel.11)
  *(.tws_sync_channel.12)
  *(.tws_sync_channel.13)
-                0x01e16978                tws_sync_channel_end = .
-                0x01e16978                btctler_code_end = .
-                0x01e16978                . = ALIGN (0x4)
-                0x01e16978                . = ALIGN (0x4)
-                0x01e16978                btstack_code_start = .
-                0x01e16978                . = ALIGN (0x4)
-                0x01e16978                a2dp_source_media_codec_begin = .
+                0x01e19ba8                tws_sync_channel_end = .
+                0x01e19ba8                btctler_code_end = .
+                0x01e19ba8                . = ALIGN (0x4)
+                0x01e19ba8                . = ALIGN (0x4)
+                0x01e19ba8                btstack_code_start = .
+                0x01e19ba8                . = ALIGN (0x4)
+                0x01e19ba8                a2dp_source_media_codec_begin = .
  *(.a2dp_source_media_codec)
  .a2dp_source_media_codec
-                0x01e16978       0x18 cpu\br23\tools\sdk.elf.o
-                0x01e16978                a2dp_source_codec
-                0x01e16990                a2dp_source_media_codec_end = .
-                0x01e16990                a2dp_sink_media_probe_begin = .
+                0x01e19ba8       0x18 cpu\br23\tools\sdk.elf.o
+                0x01e19ba8                a2dp_source_codec
+                0x01e19bc0                a2dp_source_media_codec_end = .
+                0x01e19bc0                a2dp_sink_media_probe_begin = .
  *(.a2dp_sink_media_probe)
-                0x01e16990                a2dp_sink_media_probe_end = .
-                0x01e16990                a2dp_sink_media_codec_begin = .
+                0x01e19bc0                a2dp_sink_media_probe_end = .
+                0x01e19bc0                a2dp_sink_media_codec_begin = .
  *(.a2dp_sink_media_codec)
  .a2dp_sink_media_codec
-                0x01e16990       0x30 cpu\br23\tools\sdk.elf.o
-                0x01e16990                a2dp_1sbc_codec_private
-                0x01e169a8                a2dp_2aac_sink_codec
-                0x01e169c0                a2dp_sink_media_codec_end = .
-                0x01e169c0                a2dp_event_handler_begin = .
+                0x01e19bc0       0x30 cpu\br23\tools\sdk.elf.o
+                0x01e19bc0                a2dp_1sbc_codec_private
+                0x01e19bd8                a2dp_2aac_sink_codec
+                0x01e19bf0                a2dp_sink_media_codec_end = .
+                0x01e19bf0                a2dp_event_handler_begin = .
  *(.a2dp_event_handler)
  .a2dp_event_handler
-                0x01e169c0       0x70 cpu\br23\tools\sdk.elf.o
-                0x01e169c0                a2dp_sink_event_handler
-                0x01e169dc                a2dp_source_event_handler
-                0x01e169f8                acp_a2dp_event_handler
-                0x01e16a14                acp_a2dp_src_event_handler
-                0x01e16a30                a2dp_event_handler_end = .
-                0x01e16a30                sdp_record_item_begin = .
+                0x01e19bf0       0x70 cpu\br23\tools\sdk.elf.o
+                0x01e19bf0                a2dp_sink_event_handler
+                0x01e19c0c                a2dp_source_event_handler
+                0x01e19c28                acp_a2dp_event_handler
+                0x01e19c44                acp_a2dp_src_event_handler
+                0x01e19c60                a2dp_event_handler_end = .
+                0x01e19c60                sdp_record_item_begin = .
  *(.sdp_record_item)
  .sdp_record_item
-                0x01e16a30       0x78 cpu\br23\tools\sdk.elf.o
-                0x01e16a30                a2dp_sdp_record_item
-                0x01e16a3c                arp_ct_sdp_record_item
-                0x01e16a48                hfp_sdp_record_item
-                0x01e16a54                hid_sdp_record_item
-                0x01e16a60                map_sdp_record_item
-                0x01e16a6c                pbap_sdp_record_item
-                0x01e16a78                pnp_sdp_record_item
-                0x01e16a84                user_sdp_record_item_A
-                0x01e16a90                user_sdp_record_item_B
-                0x01e16a9c                user_sdp_record_item_C
-                0x01e16aa8                sdp_record_item_end = .
-                0x01e16aa8                bt_sleep_begin = .
+                0x01e19c60       0x78 cpu\br23\tools\sdk.elf.o
+                0x01e19c60                a2dp_sdp_record_item
+                0x01e19c6c                arp_ct_sdp_record_item
+                0x01e19c78                hfp_sdp_record_item
+                0x01e19c84                hid_sdp_record_item
+                0x01e19c90                map_sdp_record_item
+                0x01e19c9c                pbap_sdp_record_item
+                0x01e19ca8                pnp_sdp_record_item
+                0x01e19cb4                user_sdp_record_item_A
+                0x01e19cc0                user_sdp_record_item_B
+                0x01e19ccc                user_sdp_record_item_C
+                0x01e19cd8                sdp_record_item_end = .
+                0x01e19cd8                bt_sleep_begin = .
  *(.bt_sleep)
- .bt_sleep      0x01e16aa8       0x6c cpu\br23\tools\sdk.elf.o
-                0x01e16aa8                bt_suspend_a2dp_resumea2dp_release
-                0x01e16ab4                bt_suspend_avctp_resumeavctp_release
-                0x01e16ac0                bt_suspend_hfp_resumehfp_release
-                0x01e16acc                bt_suspend_hid_resumehid_release
-                0x01e16ad8                bt_suspend_spp_up_resumespp_up_release
-                0x01e16ae4                bt_suspend_user_cmd_loop_resumeuser_cmd_loop_release
-                0x01e16af0                bt_suspend_spp_resumespp_release
-                0x01e16afc                bt_suspend_iap_resumeiap_release
-                0x01e16b08                bt_suspend_sdp_resumesdp_release
-                0x01e16b14                bt_sleep_end = .
+ .bt_sleep      0x01e19cd8       0x6c cpu\br23\tools\sdk.elf.o
+                0x01e19cd8                bt_suspend_a2dp_resumea2dp_release
+                0x01e19ce4                bt_suspend_avctp_resumeavctp_release
+                0x01e19cf0                bt_suspend_hfp_resumehfp_release
+                0x01e19cfc                bt_suspend_hid_resumehid_release
+                0x01e19d08                bt_suspend_spp_up_resumespp_up_release
+                0x01e19d14                bt_suspend_user_cmd_loop_resumeuser_cmd_loop_release
+                0x01e19d20                bt_suspend_spp_resumespp_release
+                0x01e19d2c                bt_suspend_iap_resumeiap_release
+                0x01e19d38                bt_suspend_sdp_resumesdp_release
+                0x01e19d44                bt_sleep_end = .
  *(.bt_stack_const)
  .bt_stack_const
-                0x01e16b14      0xb04 cpu\br23\tools\sdk.elf.o
+                0x01e19d44      0xb04 cpu\br23\tools\sdk.elf.o
  *(.bt_stack_code)
  .bt_stack_code
-                0x01e17618     0xec10 cpu\br23\tools\sdk.elf.o
+                0x01e1a848     0xf448 cpu\br23\tools\sdk.elf.o
  *(.ble_db_const)
  *(.ble_db_code)
- .ble_db_code   0x01e26228      0x188 cpu\br23\tools\sdk.elf.o
+ .ble_db_code   0x01e29c90      0x1b2 cpu\br23\tools\sdk.elf.o
  *(.ble_sm_const)
- .ble_sm_const  0x01e263b0       0x73 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e29e42        0x2 
+ .ble_sm_const  0x01e29e44       0x73 cpu\br23\tools\sdk.elf.o
  *(.ble_sm_code)
- *fill*         0x01e26423        0x1 
- .ble_sm_code   0x01e26424     0x1f42 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e29eb7        0x1 
+ .ble_sm_code   0x01e29eb8     0x1fc2 cpu\br23\tools\sdk.elf.o
  *(.ble_att_const)
  .ble_att_const
-                0x01e28366       0x17 cpu\br23\tools\sdk.elf.o
+                0x01e2be7a       0x17 cpu\br23\tools\sdk.elf.o
  *(.ble_att_code)
- *fill*         0x01e2837d        0x1 
- .ble_att_code  0x01e2837e      0x708 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e2be91        0x1 
+ .ble_att_code  0x01e2be92      0x720 cpu\br23\tools\sdk.elf.o
  *(.ble_gatt_const)
  *(.ble_gatt_code)
-                0x01e28a86                BTSTACK_LE_HOST_MESH_CODE_START = .
+                0x01e2c5b2                BTSTACK_LE_HOST_MESH_CODE_START = .
  *(.ble_mesh_code)
  *(.ble_mesh_tinycrypt_code)
  *(.ble_mesh_const)
  *(.ble_mesh_tinycrypt_const)
                 0x00000000                BTSTACK_LE_HOST_MESH_CODE_SIZE = ABSOLUTE ((. - BTSTACK_LE_HOST_MESH_CODE_START))
-                0x01e28a86                btstack_code_end = .
-                0x01e28a88                . = ALIGN (0x4)
- *fill*         0x01e28a86        0x2 
-                0x0001210e                BTSTACK_CODE_TOTAL_SIZE = (btstack_code_end - btstack_code_start)
-                0x01e28a88                . = ALIGN (0x4)
-                0x01e28a88                . = ALIGN (0x4)
-                0x01e28a88                system_text_start = .
-                0x01e28a88                _device_node_begin = .
-                0x01e28a88                PROVIDE (device_node_begin, .)
+                0x01e2c5b2                btstack_code_end = .
+                0x01e2c5b4                . = ALIGN (0x4)
+ *fill*         0x01e2c5b2        0x2 
+                0x00012a0a                BTSTACK_CODE_TOTAL_SIZE = (btstack_code_end - btstack_code_start)
+                0x01e2c5b4                . = ALIGN (0x4)
+                0x01e2c5b4                . = ALIGN (0x4)
+                0x01e2c5b4                system_text_start = .
+                0x01e2c5b4                _device_node_begin = .
+                0x01e2c5b4                PROVIDE (device_node_begin, .)
  *(.device)
- .device        0x01e28a88        0xc cpu\br23\tools\sdk.elf.o
-                0x01e28a88                device_table
-                0x01e28a94                _device_node_end = .
-                0x01e28a94                PROVIDE (device_node_end, .)
-                0x01e28a94                config_target_begin = .
+ .device        0x01e2c5b4        0xc cpu\br23\tools\sdk.elf.o
+                0x01e2c5b4                device_table
+                0x01e2c5c0                _device_node_end = .
+                0x01e2c5c0                PROVIDE (device_node_end, .)
+                0x01e2c5c0                config_target_begin = .
                 [!provide]                PROVIDE (config_target_begin, .)
  *(.config_target)
-                0x01e28a94                config_target_end = .
+                0x01e2c5c0                config_target_end = .
                 [!provide]                PROVIDE (config_target_end, .)
-                0x01e28a94                system_code_begin = .
+                0x01e2c5c0                system_code_begin = .
  *(.system.*.text)
- .system.cpu.text
-                0x01e28a94       0xda cpu\br23\tools\sdk.elf.o
- .system.timer.text
-                0x01e28b6e      0x3b4 cpu\br23\tools\sdk.elf.o
- .system.fs.text
-                0x01e28f22     0x6dfc cpu\br23\tools\sdk.elf.o
- .system.device.text
-                0x01e2fd1e       0xdc cpu\br23\tools\sdk.elf.o
- .system.cfg_tool.text
-                0x01e2fdfa      0x69c cpu\br23\tools\sdk.elf.o
- .system.cbuf.text
-                0x01e30496        0xe cpu\br23\tools\sdk.elf.o
- .system.task.text
-                0x01e304a4       0x4c cpu\br23\tools\sdk.elf.o
  .system.lbuf.text
-                0x01e304f0      0x496 cpu\br23\tools\sdk.elf.o
+                0x01e2c5c0      0x878 cpu\br23\tools\sdk.elf.o
  .system.printf.text
-                0x01e30986      0x414 cpu\br23\tools\sdk.elf.o
- .system.ascii.text
-                0x01e30d9a      0x134 cpu\br23\tools\sdk.elf.o
- .system.app_core.text
-                0x01e30ece      0x140 cpu\br23\tools\sdk.elf.o
- .system.event.text
-                0x01e3100e      0x370 cpu\br23\tools\sdk.elf.o
+                0x01e2ce38      0x938 cpu\br23\tools\sdk.elf.o
+ .system.cpu.text
+                0x01e2d770       0xe8 cpu\br23\tools\sdk.elf.o
+ .system.fs.text
+                0x01e2d858     0x6f1e cpu\br23\tools\sdk.elf.o
+ .system.device.text
+                0x01e34776      0x106 cpu\br23\tools\sdk.elf.o
+ .system.timer.text
+                0x01e3487c      0x3d2 cpu\br23\tools\sdk.elf.o
+ .system.cfg_tool.text
+                0x01e34c4e      0x6f0 cpu\br23\tools\sdk.elf.o
+ .system.cbuf.text
+                0x01e3533e        0xe cpu\br23\tools\sdk.elf.o
+ .system.task.text
+                0x01e3534c       0x8c cpu\br23\tools\sdk.elf.o
  .system.init.text
-                0x01e3137e       0x2a cpu\br23\tools\sdk.elf.o
-                0x01e3137e                boot_info_init
-                0x01e313a8                system_code_end = .
-                0x01e313a8                . = ALIGN (0x4)
-                0x00008914                system_code_size = (system_code_end - system_code_begin)
-                0x01e313a8                vfs_ops_begin = .
+                0x01e353d8       0x34 cpu\br23\tools\sdk.elf.o
+                0x01e353e2                boot_info_init
+ .system.ascii.text
+                0x01e3540c      0x134 cpu\br23\tools\sdk.elf.o
+ .system.app_core.text
+                0x01e35540      0x140 cpu\br23\tools\sdk.elf.o
+ .system.event.text
+                0x01e35680      0x3e8 cpu\br23\tools\sdk.elf.o
+                0x01e35a68                system_code_end = .
+                0x01e35a68                . = ALIGN (0x4)
+                0x000094a8                system_code_size = (system_code_end - system_code_begin)
+                0x01e35a68                vfs_ops_begin = .
  *(.vfs_operations)
  .vfs_operations
-                0x01e313a8       0xe8 cpu\br23\tools\sdk.elf.o
-                0x01e313a8                sdfile_vfs_ops
-                0x01e3141c                fat_vfs_ops
-                0x01e31490                vfs_ops_end = .
-                0x01e31490                _lib_version_begin = .
+                0x01e35a68       0xe8 cpu\br23\tools\sdk.elf.o
+                0x01e35a68                sdfile_vfs_ops
+                0x01e35adc                fat_vfs_ops
+                0x01e35b50                vfs_ops_end = .
+                0x01e35b50                _lib_version_begin = .
                 [!provide]                PROVIDE (lib_version_begin, .)
  *(.lib_version)
- .lib_version   0x01e31490        0xc cpu\br23\tools\sdk.elf.o
-                0x01e31490                __version_sdfile
-                0x01e31494                __version_fs
-                0x01e31498                __version_fatfs
-                0x01e3149c                _lib_version_end = .
+ .lib_version   0x01e35b50        0xc cpu\br23\tools\sdk.elf.o
+                0x01e35b50                __version_sdfile
+                0x01e35b54                __version_fs
+                0x01e35b58                __version_fatfs
+                0x01e35b5c                _lib_version_end = .
                 [!provide]                PROVIDE (lib_version_end, .)
-                0x01e3149c                _initcall_begin = .
-                0x01e3149c                PROVIDE (initcall_begin, .)
+                0x01e35b5c                _initcall_begin = .
+                0x01e35b5c                PROVIDE (initcall_begin, .)
  *(.initcall)
- .initcall      0x01e3149c       0x10 cpu\br23\tools\sdk.elf.o
-                0x01e3149c                __initcall_app_update_init
-                0x01e314a0                __initcall_eff_init
-                0x01e314a4                __initcall_eq_init
-                0x01e314a8                __initcall_audio_gain_init
-                0x01e314ac                _initcall_end = .
-                0x01e314ac                PROVIDE (initcall_end, .)
-                0x01e314ac                _early_initcall_begin = .
-                0x01e314ac                PROVIDE (early_initcall_begin, .)
+ .initcall      0x01e35b5c       0x10 cpu\br23\tools\sdk.elf.o
+                0x01e35b5c                __initcall_app_update_init
+                0x01e35b60                __initcall_eff_init
+                0x01e35b64                __initcall_eq_init
+                0x01e35b68                __initcall_audio_gain_init
+                0x01e35b6c                _initcall_end = .
+                0x01e35b6c                PROVIDE (initcall_end, .)
+                0x01e35b6c                _early_initcall_begin = .
+                0x01e35b6c                PROVIDE (early_initcall_begin, .)
  *(.early.initcall)
  .early.initcall
-                0x01e314ac        0xc cpu\br23\tools\sdk.elf.o
-                0x01e314ac                __initcall_board_power_wakeup_init
-                0x01e314b0                __initcall_sys_event_init
-                0x01e314b4                __initcall_sdfile_init
-                0x01e314b8                _early_initcall_end = .
-                0x01e314b8                PROVIDE (early_initcall_end, .)
-                0x01e314b8                _late_initcall_begin = .
-                0x01e314b8                PROVIDE (late_initcall_begin, .)
+                0x01e35b6c        0xc cpu\br23\tools\sdk.elf.o
+                0x01e35b6c                __initcall_board_power_wakeup_init
+                0x01e35b70                __initcall_sys_event_init
+                0x01e35b74                __initcall_sdfile_init
+                0x01e35b78                _early_initcall_end = .
+                0x01e35b78                PROVIDE (early_initcall_end, .)
+                0x01e35b78                _late_initcall_begin = .
+                0x01e35b78                PROVIDE (late_initcall_begin, .)
  *(.late.initcall)
  .late.initcall
-                0x01e314b8        0x4 cpu\br23\tools\sdk.elf.o
-                0x01e314b8                __initcall_sdk_meky_check
-                0x01e314bc                _late_initcall_end = .
-                0x01e314bc                PROVIDE (late_initcall_end, .)
-                0x01e314bc                _platform_initcall_begin = .
-                0x01e314bc                PROVIDE (platform_initcall_begin, .)
+                0x01e35b78        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e35b78                __initcall_sdk_meky_check
+                0x01e35b7c                _late_initcall_end = .
+                0x01e35b7c                PROVIDE (late_initcall_end, .)
+                0x01e35b7c                _platform_initcall_begin = .
+                0x01e35b7c                PROVIDE (platform_initcall_begin, .)
  *(.platform.initcall)
  .platform.initcall
-                0x01e314bc        0x4 cpu\br23\tools\sdk.elf.o
-                0x01e314bc                __initcall_syscfg_tools_init
-                0x01e314c0                _platform_initcall_end = .
-                0x01e314c0                PROVIDE (platform_initcall_end, .)
-                0x01e314c0                _module_initcall_begin = .
-                0x01e314c0                PROVIDE (module_initcall_begin, .)
+                0x01e35b7c        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e35b7c                __initcall_syscfg_tools_init
+                0x01e35b80                _platform_initcall_end = .
+                0x01e35b80                PROVIDE (platform_initcall_end, .)
+                0x01e35b80                _module_initcall_begin = .
+                0x01e35b80                PROVIDE (module_initcall_begin, .)
  *(.module.initcall)
-                0x01e314c0                _module_initcall_end = .
-                0x01e314c0                PROVIDE (module_initcall_end, .)
-                0x01e314c0                _sys_event_handler_begin = .
-                0x01e314c0                PROVIDE (sys_event_handler_begin, .)
+                0x01e35b80                _module_initcall_end = .
+                0x01e35b80                PROVIDE (module_initcall_end, .)
+                0x01e35b80                _sys_event_handler_begin = .
+                0x01e35b80                PROVIDE (sys_event_handler_begin, .)
  *(.sys_event.4.handler)
  .sys_event.4.handler
-                0x01e314c0        0x8 cpu\br23\tools\sdk.elf.o
-                0x01e314c0                __event_handler_tws_key_event_handler
+                0x01e35b80        0x8 cpu\br23\tools\sdk.elf.o
+                0x01e35b80                __event_handler_tws_key_event_handler
  *(.sys_event.3.handler)
  .sys_event.3.handler
-                0x01e314c8        0x8 cpu\br23\tools\sdk.elf.o
-                0x01e314c8                __event_handler_app_key_event_remap
+                0x01e35b88        0x8 cpu\br23\tools\sdk.elf.o
+                0x01e35b88                __event_handler_app_key_event_remap
  *(.sys_event.2.handler)
  *(.sys_event.1.handler)
  *(.sys_event.0.handler)
  .sys_event.0.handler
-                0x01e314d0       0x10 cpu\br23\tools\sdk.elf.o
-                0x01e314d0                __event_handler_uart_event_handler
-                0x01e314d8                __event_handler_app_sys_event_probe_handler
-                0x01e314e0                _sys_event_handler_end = .
-                0x01e314e0                PROVIDE (sys_event_handler_end, .)
-                0x01e314e0                _syscfg_arg_begin = .
+                0x01e35b90       0x10 cpu\br23\tools\sdk.elf.o
+                0x01e35b90                __event_handler_uart_event_handler
+                0x01e35b98                __event_handler_app_sys_event_probe_handler
+                0x01e35ba0                _sys_event_handler_end = .
+                0x01e35ba0                PROVIDE (sys_event_handler_end, .)
+                0x01e35ba0                _syscfg_arg_begin = .
                 [!provide]                PROVIDE (syscfg_arg_begin, .)
  *(.syscfg.arg)
-                0x01e314e0                _syscfg_arg_end = .
+                0x01e35ba0                _syscfg_arg_end = .
                 [!provide]                PROVIDE (syscfg_arg_end, .)
-                0x01e314e0                _syscfg_handler_begin = .
+                0x01e35ba0                _syscfg_handler_begin = .
                 [!provide]                PROVIDE (syscfg_handler_begin, .)
  *(.syscfg.handler)
-                0x01e314e0                _syscfg_handler_end = .
+                0x01e35ba0                _syscfg_handler_end = .
                 [!provide]                PROVIDE (syscfg_handler_end, .)
-                0x01e314e0                _syscfg_ops_begin = .
-                0x01e314e0                PROVIDE (syscfg_ops_begin, .)
+                0x01e35ba0                _syscfg_ops_begin = .
+                0x01e35ba0                PROVIDE (syscfg_ops_begin, .)
  *(.syscfg.2.ops)
- .syscfg.2.ops  0x01e314e0       0x1c cpu\br23\tools\sdk.elf.o
-                0x01e314e0                cfg_btif
+ .syscfg.2.ops  0x01e35ba0       0x1c cpu\br23\tools\sdk.elf.o
+                0x01e35ba0                cfg_btif
  *(.syscfg.1.ops)
- .syscfg.1.ops  0x01e314fc       0x1c cpu\br23\tools\sdk.elf.o
-                0x01e314fc                cfg_vm
+ .syscfg.1.ops  0x01e35bbc       0x1c cpu\br23\tools\sdk.elf.o
+                0x01e35bbc                cfg_vm
  *(.syscfg.0.ops)
- .syscfg.0.ops  0x01e31518       0x1c cpu\br23\tools\sdk.elf.o
-                0x01e31518                cfg_bin
-                0x01e31534                _syscfg_ops_end = .
-                0x01e31534                PROVIDE (syscfg_ops_end, .)
-                0x01e31534                _server_info_begin = .
+ .syscfg.0.ops  0x01e35bd8       0x1c cpu\br23\tools\sdk.elf.o
+                0x01e35bd8                cfg_bin
+                0x01e35bf4                _syscfg_ops_end = .
+                0x01e35bf4                PROVIDE (syscfg_ops_end, .)
+                0x01e35bf4                _server_info_begin = .
                 [!provide]                PROVIDE (server_info_begin, .)
  *(.server_info)
-                0x01e31534                _server_info_end = .
+                0x01e35bf4                _server_info_end = .
                 [!provide]                PROVIDE (server_info_end, .)
-                0x01e31534                _bus_device_begin = .
+                0x01e35bf4                _bus_device_begin = .
                 [!provide]                PROVIDE (bus_device_begin, .)
  *(.bus_device)
-                0x01e31534                _bus_device_end = .
+                0x01e35bf4                _bus_device_end = .
                 [!provide]                PROVIDE (bus_device_end, .)
-                0x01e31534                _sys_power_hal_ops_begin = .
+                0x01e35bf4                _sys_power_hal_ops_begin = .
                 [!provide]                PROVIDE (sys_power_hal_ops_begin, .)
  *(.sys_power_hal_ops)
-                0x01e31534                _sys_power_hal_ops_end = .
+                0x01e35bf4                _sys_power_hal_ops_end = .
                 [!provide]                PROVIDE (sys_power_hal_ops_end, .)
-                0x01e31534                . = ALIGN (0x4)
-                0x01e31534                lp_target_begin = .
+                0x01e35bf4                . = ALIGN (0x4)
+                0x01e35bf4                lp_target_begin = .
                 [!provide]                PROVIDE (lp_target_begin, .)
  *(.lp_target)
- .lp_target     0x01e31534       0x78 cpu\br23\tools\sdk.elf.o
-                0x01e31534                key_lp_target
-                0x01e3153c                hid_user_target
-                0x01e31544                ota_lp_target
-                0x01e3154c                phone_incom_lp_target
-                0x01e31554                linein_lp_target
-                0x01e3155c                linein_dev_lp_target
-                0x01e31564                audio_mc_device_lp_target
-                0x01e3156c                audio_dec_init_lp_target
-                0x01e31574                bt_dec_lp_target
-                0x01e3157c                tone_dec_lp_target
-                0x01e31584                effect_adj_lp_target
-                0x01e3158c                audio_adc_demo
-                0x01e31594                mic_demo_lp_target
-                0x01e3159c                usr_systimer_lp_target
-                0x01e315a4                btstack_lowpower_target
-                0x01e315ac                lp_target_end = .
+ .lp_target     0x01e35bf4       0x78 cpu\br23\tools\sdk.elf.o
+                0x01e35bf4                key_lp_target
+                0x01e35bfc                hid_user_target
+                0x01e35c04                ota_lp_target
+                0x01e35c0c                phone_incom_lp_target
+                0x01e35c14                linein_lp_target
+                0x01e35c1c                linein_dev_lp_target
+                0x01e35c24                audio_mc_device_lp_target
+                0x01e35c2c                audio_dec_init_lp_target
+                0x01e35c34                bt_dec_lp_target
+                0x01e35c3c                tone_dec_lp_target
+                0x01e35c44                effect_adj_lp_target
+                0x01e35c4c                audio_adc_demo
+                0x01e35c54                mic_demo_lp_target
+                0x01e35c5c                usr_systimer_lp_target
+                0x01e35c64                btstack_lowpower_target
+                0x01e35c6c                lp_target_end = .
                 [!provide]                PROVIDE (lp_target_end, .)
-                0x01e315ac                . = ALIGN (0x4)
-                0x01e315ac                deepsleep_target_begin = .
+                0x01e35c6c                . = ALIGN (0x4)
+                0x01e35c6c                deepsleep_target_begin = .
                 [!provide]                PROVIDE (deepsleep_target_begin, .)
  *(.deepsleep_target)
-                0x01e315ac                deepsleep_target_end = .
+                0x01e35c6c                deepsleep_target_end = .
                 [!provide]                PROVIDE (deepsleep_target_end, .)
-                0x01e315ac                crypto_begin = .
+                0x01e35c6c                crypto_begin = .
  *(.crypto_ecdh_code)
  *(.crypto_ecdh_const)
  *(.crypto_bigint_code)
  .crypto_bigint_code
-                0x01e315ac      0x5ea cpu\br23\tools\sdk.elf.o
+                0x01e35c6c      0x61e cpu\br23\tools\sdk.elf.o
  *(.crypto_bigint_const)
  *(.crypto_code)
- .crypto_code   0x01e31b96      0x59c cpu\br23\tools\sdk.elf.o
+ .crypto_code   0x01e3628a      0x59c cpu\br23\tools\sdk.elf.o
  *(.crypto_const)
- *fill*         0x01e32132        0x2 
- .crypto_const  0x01e32134      0x171 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e36826        0x2 
+ .crypto_const  0x01e36828      0x171 cpu\br23\tools\sdk.elf.o
  *(.ECDH_sample_code)
  *(.ECDH_sample_const)
  *(.uECC_code)
- *fill*         0x01e322a5        0x1 
- .uECC_code     0x01e322a6     0x1f1e cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e36999        0x1 
+ .uECC_code     0x01e3699a     0x1f1e cpu\br23\tools\sdk.elf.o
  *(.uECC_const)
- .uECC_const    0x01e341c4       0xb0 cpu\br23\tools\sdk.elf.o
+ .uECC_const    0x01e388b8       0xb0 cpu\br23\tools\sdk.elf.o
  *(.hmac_code)
- .hmac_code     0x01e34274      0x356 cpu\br23\tools\sdk.elf.o
+ .hmac_code     0x01e38968      0x356 cpu\br23\tools\sdk.elf.o
  *(.hmac_const)
  *(.hash_sample_code)
  *(.hash_sample_const)
  *(.aes_cmac_sample_code)
  *(.aes_cmac_sample_const)
-                0x01e345ca                crypto_end = .
-                0x0000301e                crypto_size = (. - crypto_begin)
+                0x01e38cbe                crypto_end = .
+                0x00003052                crypto_size = (. - crypto_begin)
  *(.mem_code)
- .mem_code      0x01e345ca      0x4d0 cpu\br23\tools\sdk.elf.o
+ .mem_code      0x01e38cbe      0x650 cpu\br23\tools\sdk.elf.o
  *(.mem_const)
  *(.os_port_code)
- .os_port_code  0x01e34a9a      0x89c cpu\br23\tools\sdk.elf.o
+ .os_port_code  0x01e3930e      0x9cc cpu\br23\tools\sdk.elf.o
  *(.os_port_const)
- *fill*         0x01e35336        0x2 
+ *fill*         0x01e39cda        0x2 
  .os_port_const
-                0x01e35338       0x24 cpu\br23\tools\sdk.elf.o
-                0x01e3535c                __movable_function_start = .
+                0x01e39cdc       0x24 cpu\br23\tools\sdk.elf.o
+                0x01e39d00                __movable_function_start = .
  *(movable.text.*)
  *(movable.stub.*)
  *(movable.region.*)
-                0x01e3535c                __movable_function_end = .
+                0x01e39d00                __movable_function_end = .
                 0x00000000                __movable_function_size = (__movable_function_end - __movable_function_start)
-                0x01e3535c                system_text_end = .
-                0x0000c8d4                system_code_total_size = (system_text_end - system_text_start)
-                0x01e3535c                . = ALIGN (0x4)
-                0x01e3535c                lcd_interface_begin = .
+                0x01e39d00                system_text_end = .
+                0x0000d74c                system_code_total_size = (system_text_end - system_text_start)
+                0x01e39d00                . = ALIGN (0x4)
+                0x01e39d00                lcd_interface_begin = .
  *(.lcd_if_info)
-                0x01e3535c                lcd_interface_end = .
-                0x01e3535c                ui_style_begin = .
+                0x01e39d00                lcd_interface_end = .
+                0x01e39d00                ui_style_begin = .
  *(.ui_style)
-                0x01e3535c                ui_style_end = .
-                0x01e3535c                elm_event_handler_begin_JL = .
+                0x01e39d00                ui_style_end = .
+                0x01e39d00                elm_event_handler_begin_JL = .
  *(.elm_event_handler_JL)
-                0x01e3535c                elm_event_handler_end_JL = .
-                0x01e3535c                elm_event_handler_begin_UPGRADE = .
+                0x01e39d00                elm_event_handler_end_JL = .
+                0x01e39d00                elm_event_handler_begin_UPGRADE = .
  *(.elm_event_handler_UPGRADE)
-                0x01e3535c                elm_event_handler_end_UPGRADE = .
-                0x01e3535c                elm_event_handler_begin_DIAL = .
+                0x01e39d00                elm_event_handler_end_UPGRADE = .
+                0x01e39d00                elm_event_handler_begin_DIAL = .
  *(.elm_event_handler_DIAL)
-                0x01e3535c                elm_event_handler_end_DIAL = .
-                0x01e3535c                control_event_handler_begin = .
+                0x01e39d00                elm_event_handler_end_DIAL = .
+                0x01e39d00                control_event_handler_begin = .
  *(.control_event_handler)
-                0x01e3535c                control_event_handler_end = .
-                0x01e3535c                control_ops_begin = .
+                0x01e39d00                control_event_handler_end = .
+                0x01e39d00                control_ops_begin = .
  *(.control_ops)
-                0x01e3535c                control_ops_end = .
-                0x01e3535c                battery_notify_begin = .
+                0x01e39d00                control_ops_end = .
+                0x01e39d00                battery_notify_begin = .
  *(.battery_notify)
-                0x01e3535c                battery_notify_end = .
-                0x01e3535c                . = ALIGN (0x4)
-                0x01e3535c                media_text_start = .
-                0x01e3535c                . = ALIGN (0x4)
+                0x01e39d00                battery_notify_end = .
+                0x01e39d00                . = ALIGN (0x4)
+                0x01e39d00                media_text_start = .
+                0x01e39d00                . = ALIGN (0x4)
  *(.dns_16k_data)
  *(.dns_8k_data)
  *(.jlsp_const)
  *(.jlsp_code)
  *(.aec_code)
- .aec_code      0x01e3535c     0x1148 cpu\br23\tools\sdk.elf.o
+ .aec_code      0x01e39d00     0x13aa cpu\br23\tools\sdk.elf.o
  *(.aec_const)
  *(.der_code)
- .der_code      0x01e364a4      0x1be cpu\br23\tools\sdk.elf.o
+ .der_code      0x01e3b0aa      0x1be cpu\br23\tools\sdk.elf.o
  *(.der_const)
- *fill*         0x01e36662        0x2 
- .der_const     0x01e36664      0x818 cpu\br23\tools\sdk.elf.o
+ .der_const     0x01e3b268      0x818 cpu\br23\tools\sdk.elf.o
  *(.nlp_code)
- .nlp_code      0x01e36e7c      0x2d2 cpu\br23\tools\sdk.elf.o
+ .nlp_code      0x01e3ba80      0x2d2 cpu\br23\tools\sdk.elf.o
  *(.nlp_const)
  *(.qmf_code)
- .qmf_code      0x01e3714e      0x1a6 cpu\br23\tools\sdk.elf.o
+ .qmf_code      0x01e3bd52      0x1a6 cpu\br23\tools\sdk.elf.o
  *(.qmf_const)
- .qmf_const     0x01e372f4       0x18 cpu\br23\tools\sdk.elf.o
+ .qmf_const     0x01e3bef8       0x18 cpu\br23\tools\sdk.elf.o
  *(.bt_audioplc_sparse_code)
  *(.bt_audioplc_code)
  *(.bt_audioplc_const)
-                0x01e3730c                . = ALIGN (0x4)
+                0x01e3bf10                . = ALIGN (0x4)
  *(.res_code)
  *(.res_const)
-                0x01e3730c                . = ALIGN (0x4)
+                0x01e3bf10                . = ALIGN (0x4)
  *(.ns_code)
- .ns_code       0x01e3730c      0x3a0 cpu\br23\tools\sdk.elf.o
+ .ns_code       0x01e3bf10      0x3a0 cpu\br23\tools\sdk.elf.o
  *(.ns_const)
  *(.opcore_maskrom)
  *(.bark_const)
- .bark_const    0x01e376ac     0x2ec8 cpu\br23\tools\sdk.elf.o
-                0x01e3a574                . = ALIGN (0x4)
+ .bark_const    0x01e3c2b0     0x2ec8 cpu\br23\tools\sdk.elf.o
+                0x01e3f178                . = ALIGN (0x4)
  *(.pcm_code)
- .pcm_code      0x01e3a574      0x344 cpu\br23\tools\sdk.elf.o
+ .pcm_code      0x01e3f178      0x352 cpu\br23\tools\sdk.elf.o
  *(.pcm_const)
  *(.g729_code)
- .g729_code     0x01e3a8b8      0x1ea cpu\br23\tools\sdk.elf.o
+ .g729_code     0x01e3f4ca      0x238 cpu\br23\tools\sdk.elf.o
  *(.g729_const)
  *(.g726_code)
- .g726_code     0x01e3aaa2      0x17c cpu\br23\tools\sdk.elf.o
+ .g726_code     0x01e3f702      0x1aa cpu\br23\tools\sdk.elf.o
  *(.g726_const)
  *(.wtg_dec_code)
- .wtg_dec_code  0x01e3ac1e      0xd78 cpu\br23\tools\sdk.elf.o
+ .wtg_dec_code  0x01e3f8ac      0xd78 cpu\br23\tools\sdk.elf.o
  *(.wtg_dec_const)
- *fill*         0x01e3b996        0x2 
  .wtg_dec_const
-                0x01e3b998     0x10b4 cpu\br23\tools\sdk.elf.o
+                0x01e40624     0x10b4 cpu\br23\tools\sdk.elf.o
  *(.wtg_dec_sparse_code)
  .wtg_dec_sparse_code
-                0x01e3ca4c       0xe4 cpu\br23\tools\sdk.elf.o
+                0x01e416d8       0xe4 cpu\br23\tools\sdk.elf.o
  *(.wtg_dec_sparse_const)
  *(.wtgv2_code)
  *(.wtgv2_const)
@@ -3829,28 +3828,28 @@ LOAD include_lib/liba/br23/font.a
  *(.wtgv2dec_str)
  *(.wtg_decv2_sparse_code)
  *(.bfilt_code)
-                0x01e3cb30                . = ALIGN (0x4)
+                0x01e417bc                . = ALIGN (0x4)
  *(.mp3_decstream_const)
  *(.mp3_decstream_code)
  *(.mp3_decstream_sparse_code)
  *(.mp3_decstream_sparse_const)
  *(.mp3_dec_sparse_code)
  .mp3_dec_sparse_code
-                0x01e3cb30     0x14f0 cpu\br23\tools\sdk.elf.o
+                0x01e417bc     0x14f0 cpu\br23\tools\sdk.elf.o
  *(.mp3_dec_sparse_const)
  *(.mp3_dec_code)
- .mp3_dec_code  0x01e3e020     0x32c6 cpu\br23\tools\sdk.elf.o
+ .mp3_dec_code  0x01e42cac     0x32c6 cpu\br23\tools\sdk.elf.o
  *(.mp3_dec_const)
- *fill*         0x01e412e6        0x2 
+ *fill*         0x01e45f72        0x2 
  .mp3_dec_const
-                0x01e412e8     0x2b2c cpu\br23\tools\sdk.elf.o
+                0x01e45f74     0x2b2c cpu\br23\tools\sdk.elf.o
  *(.mp3_const)
  *(.mp3_code)
- .mp3_code      0x01e43e14      0x420 cpu\br23\tools\sdk.elf.o
+ .mp3_code      0x01e48aa0      0x46a cpu\br23\tools\sdk.elf.o
  *(.msbc_code)
- .msbc_code     0x01e44234      0x5c4 cpu\br23\tools\sdk.elf.o
+ .msbc_code     0x01e48f0a      0x632 cpu\br23\tools\sdk.elf.o
  *(.msbc_const)
- .msbc_const    0x01e447f8       0x4e cpu\br23\tools\sdk.elf.o
+ .msbc_const    0x01e4953c       0x4e cpu\br23\tools\sdk.elf.o
  *(.mty_code)
  *(.mty_const)
  *(.mp3tsy_dec_code)
@@ -3858,23 +3857,23 @@ LOAD include_lib/liba/br23/font.a
  *(.mp3tsy_dec_sparse_code)
  *(.mp3tsy_dec_sparse_const)
  *(.sbc_code)
- .sbc_code      0x01e44846      0x3e4 cpu\br23\tools\sdk.elf.o
+ .sbc_code      0x01e4958a      0x40e cpu\br23\tools\sdk.elf.o
  *(.sbc_const)
- *fill*         0x01e44c2a        0x2 
- .sbc_const     0x01e44c2c        0xc cpu\br23\tools\sdk.elf.o
+ .sbc_const     0x01e49998        0xc cpu\br23\tools\sdk.elf.o
  *(.sine_code)
  *(.sine_const)
  *(.wma_code)
- .wma_code      0x01e44c38      0x3d8 cpu\br23\tools\sdk.elf.o
+ .wma_code      0x01e499a4      0x422 cpu\br23\tools\sdk.elf.o
  *(.wma_const)
  *(.wma_dec_code)
- .wma_dec_code  0x01e45010     0x2a04 cpu\br23\tools\sdk.elf.o
+ .wma_dec_code  0x01e49dc6     0x2a04 cpu\br23\tools\sdk.elf.o
  *(.wma_dec_const)
+ *fill*         0x01e4c7ca        0x2 
  .wma_dec_const
-                0x01e47a14     0x4130 cpu\br23\tools\sdk.elf.o
+                0x01e4c7cc     0x4130 cpu\br23\tools\sdk.elf.o
  *(.wma_dec_sparse_code)
  .wma_dec_sparse_code
-                0x01e4bb44     0x10dc cpu\br23\tools\sdk.elf.o
+                0x01e508fc     0x10dc cpu\br23\tools\sdk.elf.o
  *(.wma_dec_sparse_const)
  *(.wma_decstream_const)
  *(.wma_decstream_code)
@@ -3886,21 +3885,21 @@ LOAD include_lib/liba/br23/font.a
  *(.midi_const)
  *(.audio_decoder_code)
  .audio_decoder_code
-                0x01e4cc20      0x7ea cpu\br23\tools\sdk.elf.o
+                0x01e519d8      0x89a cpu\br23\tools\sdk.elf.o
  *(.audio_decoder_const)
  *(.mp3_encode_code)
  .mp3_encode_code
-                0x01e4d40a      0x1c4 cpu\br23\tools\sdk.elf.o
+                0x01e52272      0x1ec cpu\br23\tools\sdk.elf.o
  *(.mp3_encode_const)
  *(.media_device_code)
  *(.media_device_const)
  *(.audio_encoder_code)
  *(.audio_encoder_const)
  *(.mixer_code)
- .mixer_code    0x01e4d5ce      0x6f8 cpu\br23\tools\sdk.elf.o
+ .mixer_code    0x01e5245e      0x746 cpu\br23\tools\sdk.elf.o
  *(.mixer_const)
  *(.stream_code)
- .stream_code   0x01e4dcc6      0x208 cpu\br23\tools\sdk.elf.o
+ .stream_code   0x01e52ba4      0x32c cpu\br23\tools\sdk.elf.o
  *(.stream_const)
  *(.dec_server_code)
  *(.dec_server_const)
@@ -3913,87 +3912,86 @@ LOAD include_lib/liba/br23/font.a
  *(.wireless_sync_code)
  *(.wireless_sync_const)
  *(.fft_code)
- .fft_code      0x01e4dece      0x14c cpu\br23\tools\sdk.elf.o
+ .fft_code      0x01e52ed0      0x14c cpu\br23\tools\sdk.elf.o
  *(.fft_const)
  *(.mp3_enc_code)
  *(.mp3_enc_const)
  *(.mp3_enc_sparse_code)
  *(.mp3_enc_sparse_const)
-                0x01e4e01c                . = ALIGN (0x4)
- *fill*         0x01e4e01a        0x2 
+                0x01e5301c                . = ALIGN (0x4)
  *(.mp2_encode_code)
  .mp2_encode_code
-                0x01e4e01c      0x146 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
-                0x01e4e01c                mp2_put_bits
+                0x01e5301c      0x146 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+                0x01e5301c                mp2_put_bits
  .mp2_encode_code
-                0x01e4e162      0x7da include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
-                0x01e4e162                compute_bit_allocation
-                0x01e4e37a                encode_init
-                0x01e4e4cc                compute_scale_factors
-                0x01e4e586                get_header_length
-                0x01e4e5d8                encode_frame_header
-                0x01e4e7c0                encode_frame_data
+                0x01e53162      0x7da include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+                0x01e53162                compute_bit_allocation
+                0x01e5337a                encode_init
+                0x01e534cc                compute_scale_factors
+                0x01e53586                get_header_length
+                0x01e535d8                encode_frame_header
+                0x01e537c0                encode_frame_data
  .mp2_encode_code
-                0x01e4e93c      0x562 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
-                0x01e4e93c                mp2_filter
+                0x01e5393c      0x562 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+                0x01e5393c                mp2_filter
  *(.mp2_encode_const)
- *fill*         0x01e4ee9e        0x2 
+ *fill*         0x01e53e9e        0x2 
  .mp2_encode_const
-                0x01e4eea0       0x1c include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
-                0x01e4eea0                mp2contobj_ops
+                0x01e53ea0       0x1c include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+                0x01e53ea0                mp2contobj_ops
  .mp2_encode_const
-                0x01e4eebc      0x374 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
-                0x01e4eebc                mp3_freq_tab
-                0x01e4eec2                mp2_bitrate_table
-                0x01e4ef0d                sblimt
-                0x01e4ef12                quant_steps
-                0x01e4ef34                quant_bits
-                0x01e4ef46                total_quant_bits
-                0x01e4ef68                alloc_sb1
-                0x01e4ef86                alloc_table_1
-                0x01e4efb2                alloc_sb3
-                0x01e4efbe                alloc_table_3
-                0x01e4efd6                alloc_sb4
-                0x01e4eff4                alloc_table_4
-                0x01e4f010                quant_snr
-                0x01e4f034                alloc_sbs
-                0x01e4f048                alloc_tables
-                0x01e4f05c                nb_scale_factors
-                0x01e4f060                scale_factor_table
-                0x01e4f160                scale_factor_shift
-                0x01e4f1a0                scale_factor_mult
-                0x01e4f220                mp2_ff_log2_tab
+                0x01e53ebc      0x374 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+                0x01e53ebc                mp3_freq_tab
+                0x01e53ec2                mp2_bitrate_table
+                0x01e53f0d                sblimt
+                0x01e53f12                quant_steps
+                0x01e53f34                quant_bits
+                0x01e53f46                total_quant_bits
+                0x01e53f68                alloc_sb1
+                0x01e53f86                alloc_table_1
+                0x01e53fb2                alloc_sb3
+                0x01e53fbe                alloc_table_3
+                0x01e53fd6                alloc_sb4
+                0x01e53ff4                alloc_table_4
+                0x01e54010                quant_snr
+                0x01e54034                alloc_sbs
+                0x01e54048                alloc_tables
+                0x01e5405c                nb_scale_factors
+                0x01e54060                scale_factor_table
+                0x01e54160                scale_factor_shift
+                0x01e541a0                scale_factor_mult
+                0x01e54220                mp2_ff_log2_tab
  .mp2_encode_const
-                0x01e4f230      0xca0 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
-                0x01e4f230                mp2_filter_bank
-                0x01e4fa30                mp2_costab32
-                0x01e4faac                bitinv32
-                0x01e4facc                mpa_enwindow
+                0x01e54230      0xca0 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+                0x01e54230                mp2_filter_bank
+                0x01e54a30                mp2_costab32
+                0x01e54aac                bitinv32
+                0x01e54acc                mpa_enwindow
  *(.mp2_encode_sparse_code)
  .mp2_encode_sparse_code
-                0x01e4fed0      0x15a include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
-                0x01e50022                get_mp2_ops
+                0x01e54ed0      0x15a include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+                0x01e55022                get_mp2_ops
  *(.mp2_encode_sparse_const)
-                0x01e5002c                . = ALIGN (0x4)
- *fill*         0x01e5002a        0x2 
+                0x01e5502c                . = ALIGN (0x4)
+ *fill*         0x01e5502a        0x2 
  *(.adpcm_encode_code)
  .adpcm_encode_code
-                0x01e5002c      0x50c include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
-                0x01e500a2                adpcm_coder
+                0x01e5502c      0x50c include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+                0x01e550a2                adpcm_coder
  *(.adpcm_encode_const)
  .adpcm_encode_const
-                0x01e50538       0x1c include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
-                0x01e50538                msadpcmcontobj_ops
+                0x01e55538       0x1c include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+                0x01e55538                msadpcmcontobj_ops
  .adpcm_encode_const
-                0x01e50554       0x78 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
-                0x01e50554                ms_AdaptCoeff1
-                0x01e50570                ms_AdaptCoeff2
+                0x01e55554       0x78 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+                0x01e55554                ms_AdaptCoeff1
+                0x01e55570                ms_AdaptCoeff2
  *(.adpcm_encode_sparse_code)
  .adpcm_encode_sparse_code
-                0x01e505cc      0x1a0 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
-                0x01e50764                get_msenadpcm_ops
+                0x01e555cc      0x1a0 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+                0x01e55764                get_msenadpcm_ops
  *(.adpcm_encode_sparse_const)
-                0x01e5076c                . = ALIGN (0x4)
+                0x01e5576c                . = ALIGN (0x4)
  *(.m4a_dec_sparse_code)
  *(.m4a_dec_sparse_const)
  *(.aac_dec_sparse_code)
@@ -4006,19 +4004,19 @@ LOAD include_lib/liba/br23/font.a
  *(.res_sparse_code)
  *(.ns_sparse_code)
  .ns_sparse_code
-                0x01e5076c      0x612 cpu\br23\tools\sdk.elf.o
+                0x01e5576c      0x612 cpu\br23\tools\sdk.elf.o
  *(.aec_sparse_code)
  .aec_sparse_code
-                0x01e50d7e       0xf2 cpu\br23\tools\sdk.elf.o
+                0x01e55d7e       0xf2 cpu\br23\tools\sdk.elf.o
  *(.nlp_sparse_code)
  .nlp_sparse_code
-                0x01e50e70      0x10e cpu\br23\tools\sdk.elf.o
+                0x01e55e70      0x10e cpu\br23\tools\sdk.elf.o
  *(.der_sparse_code)
  .der_sparse_code
-                0x01e50f7e       0xf8 cpu\br23\tools\sdk.elf.o
+                0x01e55f7e       0xf8 cpu\br23\tools\sdk.elf.o
  *(.qmf_sparse_code)
  .qmf_sparse_code
-                0x01e51076       0x26 cpu\br23\tools\sdk.elf.o
+                0x01e56076       0x26 cpu\br23\tools\sdk.elf.o
  *(.sms_const)
  *(.sms_sparse_code)
  *(.sms_code)
@@ -4043,34 +4041,33 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_bfilt_const)
  *(.audio_buf_sync_code)
  .audio_buf_sync_code
-                0x01e5109c       0xe2 cpu\br23\tools\sdk.elf.o
+                0x01e5609c       0xe2 cpu\br23\tools\sdk.elf.o
  *(.audio_buf_sync_const)
  *(.audio_dec_app_code)
  .audio_dec_app_code
-                0x01e5117e      0xab4 cpu\br23\tools\sdk.elf.o
+                0x01e5617e      0xade cpu\br23\tools\sdk.elf.o
  *(.audio_dec_app_const)
- *fill*         0x01e51c32        0x2 
  .audio_dec_app_const
-                0x01e51c34       0x6c cpu\br23\tools\sdk.elf.o
+                0x01e56c5c       0x6c cpu\br23\tools\sdk.elf.o
  *(.audio_dec_app_sync_code)
  .audio_dec_app_sync_code
-                0x01e51ca0        0x2 cpu\br23\tools\sdk.elf.o
+                0x01e56cc8        0x2 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_app_sync_const)
  *(.audio_dec_app_event_callback)
  .audio_dec_app_event_callback
-                0x01e51ca2       0x5a cpu\br23\tools\sdk.elf.o
+                0x01e56cca       0x5a cpu\br23\tools\sdk.elf.o
  *(.audio_dec_app_dec_run)
  .audio_dec_app_dec_run
-                0x01e51cfc       0xf8 cpu\br23\tools\sdk.elf.o
+                0x01e56d24       0xf8 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_app_normal_run)
  .audio_dec_app_normal_run
-                0x01e51df4       0x56 cpu\br23\tools\sdk.elf.o
+                0x01e56e1c       0x56 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_tone_event_callback)
  .audio_dec_tone_event_callback
-                0x01e51e4a      0x112 cpu\br23\tools\sdk.elf.o
+                0x01e56e72      0x112 cpu\br23\tools\sdk.elf.o
  *(.audio_dig_vol_code)
  .audio_dig_vol_code
-                0x01e51f5c      0x138 cpu\br23\tools\sdk.elf.o
+                0x01e56f84      0x138 cpu\br23\tools\sdk.elf.o
  *(.audio_dig_vol_const)
  *(.audio_echo_reverb_code)
  *(.audio_echo_reverb_const)
@@ -4087,11 +4084,11 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_energy_detect_const)
  *(.audio_eq_code)
  .audio_eq_code
-                0x01e52094      0xb42 cpu\br23\tools\sdk.elf.o
+                0x01e570bc      0xc08 cpu\br23\tools\sdk.elf.o
  *(.audio_eq_const)
  *(.audio_drc_code)
  .audio_drc_code
-                0x01e52bd6       0x28 cpu\br23\tools\sdk.elf.o
+                0x01e57cc4       0x28 cpu\br23\tools\sdk.elf.o
  *(.audio_drc_const)
  *(.drc_const)
  *(.drc_code)
@@ -4116,7 +4113,7 @@ LOAD include_lib/liba/br23/font.a
  *(.noisegate_sparse_const)
  *(.audio_output_dac_code)
  .audio_output_dac_code
-                0x01e52bfe      0x3de cpu\br23\tools\sdk.elf.o
+                0x01e57cec      0x3de cpu\br23\tools\sdk.elf.o
  *(.audio_output_dac_const)
  *(.audio_pemafrow_code)
  *(.audio_pemafrow_const)
@@ -4146,35 +4143,35 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_dec_localtws_const)
  *(.audio_dec_a2dp_code)
  .audio_dec_a2dp_code
-                0x01e52fdc      0x4de cpu\br23\tools\sdk.elf.o
+                0x01e580ca      0x500 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_a2dp_const)
- *fill*         0x01e534ba        0x2 
+ *fill*         0x01e585ca        0x2 
  .audio_dec_a2dp_const
-                0x01e534bc       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e585cc       0x2c cpu\br23\tools\sdk.elf.o
  *(.audio_dec_esco_code)
  .audio_dec_esco_code
-                0x01e534e8      0x240 cpu\br23\tools\sdk.elf.o
+                0x01e585f8      0x240 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_esco_const)
  .audio_dec_esco_const
-                0x01e53728       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e58838       0x2c cpu\br23\tools\sdk.elf.o
  *(.audio_dec_file_code)
  *(.audio_dec_file_const)
  *(.audio_dec_pcm_code)
  .audio_dec_pcm_code
-                0x01e53754      0x14e cpu\br23\tools\sdk.elf.o
+                0x01e58864      0x14e cpu\br23\tools\sdk.elf.o
  *(.audio_dec_pcm_const)
- *fill*         0x01e538a2        0x2 
+ *fill*         0x01e589b2        0x2 
  .audio_dec_pcm_const
-                0x01e538a4       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e589b4       0x2c cpu\br23\tools\sdk.elf.o
  *(.audio_resample_code)
  *(.audio_resample_const)
  *(.audio_splicing_code)
  .audio_splicing_code
-                0x01e538d0      0x536 cpu\br23\tools\sdk.elf.o
+                0x01e589e0      0x536 cpu\br23\tools\sdk.elf.o
  *(.audio_splicing_const)
  *(.channel_switch_code)
  .channel_switch_code
-                0x01e53e06      0x21a cpu\br23\tools\sdk.elf.o
+                0x01e58f16      0x21a cpu\br23\tools\sdk.elf.o
  *(.channel_switch_const)
  *(.sw_drc_code)
  *(.sw_drc_const)
@@ -4186,7 +4183,7 @@ LOAD include_lib/liba/br23/font.a
  *(.speex_encoder_const)
  *(.sbc_encoder_code)
  .sbc_encoder_code
-                0x01e54020      0x110 cpu\br23\tools\sdk.elf.o
+                0x01e59130      0x126 cpu\br23\tools\sdk.elf.o
  *(.sbc_encoder_const)
  *(.opus_encoder_code)
  *(.opus_encoder_const)
@@ -4194,200 +4191,202 @@ LOAD include_lib/liba/br23/font.a
  *(.prevent_task_fill_const)
  *(.audio_cfifo_code)
  .audio_cfifo_code
-                0x01e54130      0x28e cpu\br23\tools\sdk.elf.o
+                0x01e59256      0x2a2 cpu\br23\tools\sdk.elf.o
  *(.audio_cfifo_const)
  *(.audio_track_code)
  .audio_track_code
-                0x01e543be       0xe8 cpu\br23\tools\sdk.elf.o
+                0x01e594f8       0xe8 cpu\br23\tools\sdk.elf.o
  *(.audio_track_const)
  *(.audio_adc_code)
  .audio_adc_code
-                0x01e544a6       0x28 cpu\br23\tools\sdk.elf.o
+                0x01e595e0       0x28 cpu\br23\tools\sdk.elf.o
  *(.audio_adc_const)
  *(.audio_dac_code)
  .audio_dac_code
-                0x01e544ce     0x1006 cpu\br23\tools\sdk.elf.o
+                0x01e59608     0x10f6 cpu\br23\tools\sdk.elf.o
  *(.audio_dac_const)
  .audio_dac_const
-                0x01e554d4       0x10 cpu\br23\tools\sdk.elf.o
+                0x01e5a6fe       0x10 cpu\br23\tools\sdk.elf.o
  *(.audio_linein_code)
  *(.audio_linein_const)
  *(.audio_link_code)
  *(.audio_link_const)
  *(.audio_sample_sync_code)
  .audio_sample_sync_code
-                0x01e554e4      0x534 cpu\br23\tools\sdk.elf.o
+                0x01e5a70e      0x564 cpu\br23\tools\sdk.elf.o
  *(.audio_sample_sync_const)
  *(.audio_wireless_sync_code)
  .audio_wireless_sync_code
-                0x01e55a18      0x994 cpu\br23\tools\sdk.elf.o
+                0x01e5ac72      0x994 cpu\br23\tools\sdk.elf.o
  *(.audio_wireless_sync_const)
  *(.audio_spdif_code)
  *(.audio_spdif_const)
  *(.audio_src_code)
  .audio_src_code
-                0x01e563ac       0xd4 cpu\br23\tools\sdk.elf.o
+                0x01e5b606       0xd4 cpu\br23\tools\sdk.elf.o
  *(.audio_src_const)
  *(.audio_src_base_code)
  .audio_src_base_code
-                0x01e56480      0x25a cpu\br23\tools\sdk.elf.o
+                0x01e5b6da      0x25a cpu\br23\tools\sdk.elf.o
  *(.audio_src_base_const)
  *(.effectrs_sync_code)
  *(.effectrs_sync_const)
  *(.eq_design_code)
  .eq_design_code
-                0x01e566da      0x530 cpu\br23\tools\sdk.elf.o
+                0x01e5b934      0x530 cpu\br23\tools\sdk.elf.o
  *(.eq_design_const)
  *(.hw_eq_code)
- .hw_eq_code    0x01e56c0a      0x6f0 cpu\br23\tools\sdk.elf.o
+ .hw_eq_code    0x01e5be64      0x796 cpu\br23\tools\sdk.elf.o
  *(.hw_eq_const)
- *fill*         0x01e572fa        0x2 
- .hw_eq_const   0x01e572fc       0x14 cpu\br23\tools\sdk.elf.o
+ *fill*         0x01e5c5fa        0x2 
+ .hw_eq_const   0x01e5c5fc       0x14 cpu\br23\tools\sdk.elf.o
  *(.iic_code)
  *(.iic_const)
  *(.mic_cap_code)
- .mic_cap_code  0x01e57310      0x88c cpu\br23\tools\sdk.elf.o
+ .mic_cap_code  0x01e5c610      0x8ea cpu\br23\tools\sdk.elf.o
  *(.mic_cap_const)
  .mic_cap_const
-                0x01e57b9c      0x4c6 cpu\br23\tools\sdk.elf.o
+                0x01e5cefa      0x4c6 cpu\br23\tools\sdk.elf.o
  *(.sbc_hwaccel_code)
  .sbc_hwaccel_code
-                0x01e58062      0x436 cpu\br23\tools\sdk.elf.o
+                0x01e5d3c0      0x47e cpu\br23\tools\sdk.elf.o
  *(.sbc_hwaccel_const)
-                0x01e58498                . = ALIGN (0x4)
-                0x01e58498                _audio_decoder_begin = .
-                0x01e58498                PROVIDE (audio_decoder_begin, .)
+                0x01e5d840                . = ALIGN (0x4)
+ *fill*         0x01e5d83e        0x2 
+                0x01e5d840                _audio_decoder_begin = .
+                0x01e5d840                PROVIDE (audio_decoder_begin, .)
  *(.audio_decoder)
  .audio_decoder
-                0x01e58498      0x264 cpu\br23\tools\sdk.elf.o
-                0x01e58498                wma_decoder
-                0x01e584dc                wav_decoder
-                0x01e58520                g729_decoder
-                0x01e58564                mp3_decoder
-                0x01e585a8                flac_decoder
-                0x01e585ec                pcm_decoder
-                0x01e58630                sbc_decoder
-                0x01e58674                msbc_decoder
-                0x01e586b8                cvsd_decoder
-                0x01e586fc                _audio_decoder_end = .
-                0x01e586fc                PROVIDE (audio_decoder_end, .)
-                0x01e586fc                _audio_encoder_begin = .
-                0x01e586fc                PROVIDE (audio_encoder_begin, .)
+                0x01e5d840      0x264 cpu\br23\tools\sdk.elf.o
+                0x01e5d840                wma_decoder
+                0x01e5d884                wav_decoder
+                0x01e5d8c8                g729_decoder
+                0x01e5d90c                mp3_decoder
+                0x01e5d950                flac_decoder
+                0x01e5d994                pcm_decoder
+                0x01e5d9d8                sbc_decoder
+                0x01e5da1c                msbc_decoder
+                0x01e5da60                cvsd_decoder
+                0x01e5daa4                _audio_decoder_end = .
+                0x01e5daa4                PROVIDE (audio_decoder_end, .)
+                0x01e5daa4                _audio_encoder_begin = .
+                0x01e5daa4                PROVIDE (audio_encoder_begin, .)
  *(.audio_encoder)
  .audio_encoder
-                0x01e586fc       0xe0 cpu\br23\tools\sdk.elf.o
-                0x01e586fc                adpcm_encoder
-                0x01e5871c                cvsd_encoder
-                0x01e5873c                msbc_encoder
-                0x01e5875c                pcm_encoder
-                0x01e5877c                sbc_encoder
-                0x01e5879c                g726_encoder
-                0x01e587bc                mp3_encoder
-                0x01e587dc                _audio_encoder_end = .
-                0x01e587dc                PROVIDE (audio_encoder_end, .)
-                0x01e587dc                _audio_package_begin = .
+                0x01e5daa4       0xe0 cpu\br23\tools\sdk.elf.o
+                0x01e5daa4                adpcm_encoder
+                0x01e5dac4                cvsd_encoder
+                0x01e5dae4                msbc_encoder
+                0x01e5db04                pcm_encoder
+                0x01e5db24                sbc_encoder
+                0x01e5db44                g726_encoder
+                0x01e5db64                mp3_encoder
+                0x01e5db84                _audio_encoder_end = .
+                0x01e5db84                PROVIDE (audio_encoder_end, .)
+                0x01e5db84                _audio_package_begin = .
                 [!provide]                PROVIDE (audio_package_begin, .)
  *(.audio_package)
-                0x01e587dc                _audio_package_end = .
+                0x01e5db84                _audio_package_end = .
                 [!provide]                PROVIDE (audio_package_end, .)
-                0x01e587dc                _audio_dev_begin = .
+                0x01e5db84                _audio_dev_begin = .
                 [!provide]                PROVIDE (audio_dev_begin, .)
  *(.audio_device)
-                0x01e587dc                _audio_dev_end = .
+                0x01e5db84                _audio_dev_end = .
                 [!provide]                PROVIDE (audio_dev_end, .)
-                0x01e587dc                _audio_hwaccel_begin = .
-                0x01e587dc                PROVIDE (audio_hwaccel_begin, .)
+                0x01e5db84                _audio_hwaccel_begin = .
+                0x01e5db84                PROVIDE (audio_hwaccel_begin, .)
  *(.audio_hwaccel)
  .audio_hwaccel
-                0x01e587dc       0x24 cpu\br23\tools\sdk.elf.o
-                0x01e587dc                sbc_hwaccel
-                0x01e58800                _audio_hwaccel_end = .
-                0x01e58800                PROVIDE (audio_hwaccel_end, .)
-                0x01e58800                . = ALIGN (0x4)
-                0x01e58800                media_code_begin = .
+                0x01e5db84       0x24 cpu\br23\tools\sdk.elf.o
+                0x01e5db84                sbc_hwaccel
+                0x01e5dba8                _audio_hwaccel_end = .
+                0x01e5dba8                PROVIDE (audio_hwaccel_end, .)
+                0x01e5dba8                . = ALIGN (0x4)
+                0x01e5dba8                media_code_begin = .
  *(.media.*.text)
  .media.media_cpu.text
-                0x01e58800      0x140 cpu\br23\tools\sdk.elf.o
+                0x01e5dba8      0x140 cpu\br23\tools\sdk.elf.o
  .media.audio_decoder.text
-                0x01e58940       0x44 cpu\br23\tools\sdk.elf.o
+                0x01e5dce8       0x44 cpu\br23\tools\sdk.elf.o
  .media.mixer.text
-                0x01e58984       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e5dd2c       0x2c cpu\br23\tools\sdk.elf.o
  .media.audio_stream.text
-                0x01e589b0       0x18 cpu\br23\tools\sdk.elf.o
+                0x01e5dd58       0x18 cpu\br23\tools\sdk.elf.o
  .media.effects.text
-                0x01e589c8      0x25c cpu\br23\tools\sdk.elf.o
+                0x01e5dd70      0x25c cpu\br23\tools\sdk.elf.o
  .media.audio_encoder.text
-                0x01e58c24     0x1810 cpu\br23\tools\sdk.elf.o
+                0x01e5dfcc     0x1816 cpu\br23\tools\sdk.elf.o
  .media.audio_libutils.text
-                0x01e5a434       0x20 cpu\br23\tools\sdk.elf.o
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f7e2       0x20 cpu\br23\tools\sdk.elf.o
+                0x01e5f804                . = ALIGN (0x4)
+ *fill*         0x01e5f802        0x2 
  *(.crossOver_code)
  *(.crossOver_const)
  *(.bt_crossOver_const)
  *(.bt_crossOver_code)
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f804                . = ALIGN (0x4)
  *(.compressor_code)
  *(.compressor_const)
  *(.bt_compressor_const)
  *(.bt_compressor_code)
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f804                . = ALIGN (0x4)
  *(.limiter_code)
  *(.limiter_const)
  *(.bt_limiter_const)
  *(.bt_limiter_code)
  *(.drc_sparse_code)
  *(.drc_sparse_const)
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f804                . = ALIGN (0x4)
  *(.lib_pitchshift_code)
  *(.lib_pitchshift_const)
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f804                . = ALIGN (0x4)
  *(.sur_cal_const)
  *(.sur_cal_code)
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f804                . = ALIGN (0x4)
  *(.reverb_cal_sparse_code)
-                0x01e5a454                . = ALIGN (0x4)
+                0x01e5f804                . = ALIGN (0x4)
  *(.dvol_ram_code)
  .dvol_ram_code
-                0x01e5a454       0xec cpu\br23\tools\sdk.elf.o
-                0x01e5a540                . = ALIGN (0x4)
+                0x01e5f804       0xec cpu\br23\tools\sdk.elf.o
+                0x01e5f8f0                . = ALIGN (0x4)
  *(.reverb_cal_const)
-                0x01e5a540                . = ALIGN (0x4)
+                0x01e5f8f0                . = ALIGN (0x4)
  *(.reverb_cal_code)
-                0x01e5a540                . = ALIGN (0x4)
+                0x01e5f8f0                . = ALIGN (0x4)
  *(.stream_code_nor_run)
  .stream_code_nor_run
-                0x01e5a540      0x254 cpu\br23\tools\sdk.elf.o
+                0x01e5f8f0      0x324 cpu\br23\tools\sdk.elf.o
  *(.mixer_code_nor_run)
  .mixer_code_nor_run
-                0x01e5a794      0x656 cpu\br23\tools\sdk.elf.o
+                0x01e5fc14      0x656 cpu\br23\tools\sdk.elf.o
  *(.stream_code_copy_run)
  *(.mixer_code_out_run)
  .mixer_code_out_run
-                0x01e5adea      0x4a6 cpu\br23\tools\sdk.elf.o
+                0x01e6026a      0x4a6 cpu\br23\tools\sdk.elf.o
  *(.audio_codec_code)
  .audio_codec_code
-                0x01e5b290      0x30c cpu\br23\tools\sdk.elf.o
+                0x01e60710      0x320 cpu\br23\tools\sdk.elf.o
  *(.audio_codec_code_read_file)
  .audio_codec_code_read_file
-                0x01e5b59c       0x44 cpu\br23\tools\sdk.elf.o
+                0x01e60a30       0x6c cpu\br23\tools\sdk.elf.o
  *(.audio_src_code_nor_run)
  .audio_src_code_nor_run
-                0x01e5b5e0      0x10a cpu\br23\tools\sdk.elf.o
+                0x01e60a9c      0x114 cpu\br23\tools\sdk.elf.o
  *(.src_base_code_nor_run)
  .src_base_code_nor_run
-                0x01e5b6ea      0x2e4 cpu\br23\tools\sdk.elf.o
+                0x01e60bb0      0x36a cpu\br23\tools\sdk.elf.o
  *(.audio_dac_code_nor_run)
  .audio_dac_code_nor_run
-                0x01e5b9ce      0x3bc cpu\br23\tools\sdk.elf.o
+                0x01e60f1a      0x460 cpu\br23\tools\sdk.elf.o
  *(.audio_cfifo_code_nor_run)
  .audio_cfifo_code_nor_run
-                0x01e5bd8a      0x3c0 cpu\br23\tools\sdk.elf.o
+                0x01e6137a      0x3ce cpu\br23\tools\sdk.elf.o
  *(.audio_codec_code_frame_file)
  .audio_codec_code_frame_file
-                0x01e5c14a       0x40 cpu\br23\tools\sdk.elf.o
+                0x01e61748       0x8c cpu\br23\tools\sdk.elf.o
  *(.buf_sync_code_nor_run)
  .buf_sync_code_nor_run
-                0x01e5c18a       0xb2 cpu\br23\tools\sdk.elf.o
+                0x01e617d4       0xb2 cpu\br23\tools\sdk.elf.o
  *(.resample_fastcal_const)
  *(.resample_fastcal_code)
  *(.resample_fastcal_sparse_code)
@@ -4405,10 +4404,10 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_mic_stream_code)
  *(.audio_effect_adj_const)
  .audio_effect_adj_const
-                0x01e5c23c      0x19c cpu\br23\tools\sdk.elf.o
+                0x01e61886      0x19c cpu\br23\tools\sdk.elf.o
  *(.audio_effect_adj_code)
  .audio_effect_adj_code
-                0x01e5c3d8      0x97e cpu\br23\tools\sdk.elf.o
+                0x01e61a22      0xad4 cpu\br23\tools\sdk.elf.o
  *(.pitchshifter_code)
  *(.pitchshifter_const)
  *(.pitchshifter_sparse_code)
@@ -4417,362 +4416,365 @@ LOAD include_lib/liba/br23/font.a
  *(.vbss_sparse_const)
  *(.wav_dec_sparse_code)
  .wav_dec_sparse_code
-                0x01e5cd56      0x702 cpu\br23\tools\sdk.elf.o
+                0x01e624f6      0x702 cpu\br23\tools\sdk.elf.o
  *(.wav_dec_sparse_const)
  *(.wav_dec_code)
- .wav_dec_code  0x01e5d458      0xc76 cpu\br23\tools\sdk.elf.o
+ .wav_dec_code  0x01e62bf8      0xc76 cpu\br23\tools\sdk.elf.o
  *(.wav_dec_const)
- *fill*         0x01e5e0ce        0x2 
+ *fill*         0x01e6386e        0x2 
  .wav_dec_const
-                0x01e5e0d0      0x228 cpu\br23\tools\sdk.elf.o
+                0x01e63870      0x228 cpu\br23\tools\sdk.elf.o
  *(.wav_dec_data)
  *(.wav_data)
  *(.wav_const)
  *(.wav_code)
- .wav_code      0x01e5e2f8      0x30e cpu\br23\tools\sdk.elf.o
+ .wav_code      0x01e63a98      0x358 cpu\br23\tools\sdk.elf.o
  *(.flac_dec_sparse_code)
  .flac_dec_sparse_code
-                0x01e5e606      0x4a2 cpu\br23\tools\sdk.elf.o
+                0x01e63df0      0x4a2 cpu\br23\tools\sdk.elf.o
  *(.flac_dec_sparse_const)
  *(.flac_dec_code)
  .flac_dec_code
-                0x01e5eaa8     0x1464 cpu\br23\tools\sdk.elf.o
+                0x01e64292     0x1464 cpu\br23\tools\sdk.elf.o
  *(.flac_dec_const)
+ *fill*         0x01e656f6        0x2 
  .flac_dec_const
-                0x01e5ff0c      0x12c cpu\br23\tools\sdk.elf.o
+                0x01e656f8      0x12c cpu\br23\tools\sdk.elf.o
  *(.flac_dec_data)
  *(.flac_data)
  *(.flac_const)
  *(.flac_code)
- .flac_code     0x01e60038      0x314 cpu\br23\tools\sdk.elf.o
-                0x01e6034c                . = ALIGN (0x4)
-                0x01e6034c                media_code_end = .
-                0x01e6034c                . = ALIGN (0x4)
-                0x00007b4c                media_code_size = (media_code_end - media_code_begin)
-                0x01e6034c                . = ALIGN (0x4)
-                0x01e6034c                media_text_end = .
-                0x0002aff0                media_code_total_size = (media_text_end - media_text_start)
-                0x01e6034c                . = ALIGN (0x4)
-                0x01e6034c                update_target_begin = .
+ .flac_code     0x01e65824      0x36e cpu\br23\tools\sdk.elf.o
+                0x01e65b94                . = ALIGN (0x4)
+ *fill*         0x01e65b92        0x2 
+                0x01e65b94                media_code_end = .
+                0x01e65b94                . = ALIGN (0x4)
+                0x00007fec                media_code_size = (media_code_end - media_code_begin)
+                0x01e65b94                . = ALIGN (0x4)
+                0x01e65b94                media_text_end = .
+                0x0002be94                media_code_total_size = (media_text_end - media_text_start)
+                0x01e65b94                . = ALIGN (0x4)
+                0x01e65b94                update_target_begin = .
                 [!provide]                PROVIDE (update_target_begin, .)
  *(.update_target)
  .update_target
-                0x01e6034c       0x28 cpu\br23\tools\sdk.elf.o
-                0x01e6034c                audio_update_target
-                0x01e60354                iic_update_target
-                0x01e6035c                spi_update_target
-                0x01e60364                ble_update_target
-                0x01e6036c                bredr_update_target
-                0x01e60374                update_target_end = .
+                0x01e65b94       0x28 cpu\br23\tools\sdk.elf.o
+                0x01e65b94                audio_update_target
+                0x01e65b9c                iic_update_target
+                0x01e65ba4                spi_update_target
+                0x01e65bac                ble_update_target
+                0x01e65bb4                bredr_update_target
+                0x01e65bbc                update_target_end = .
                 [!provide]                PROVIDE (update_target_end, .)
-                0x01e60374                . = ALIGN (0x4)
+                0x01e65bbc                . = ALIGN (0x4)
  *(.text*)
- .text          0x01e60374    0x110f2 cpu\br23\tools\sdk.elf.o
-                0x01e62dec                update_result_get
-                0x01e63c76                __errno
-                0x01e63cbe                main
-                0x01e6c402                app_load_common_code
-                0x01e6c508                exception_analyze
+ .text          0x01e65bbc    0x14e5c cpu\br23\tools\sdk.elf.o
+                0x01e69064                update_result_get
+                0x01e6a1b6                __errno
+                0x01e6a226                main
+                0x01e75186                app_load_common_code
+                0x01e752bc                exception_analyze
  .text._ZN3FFTI9floatReal12floatComplexEC2Eii
-                0x01e71466       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e7aa18       0x2c cpu\br23\tools\sdk.elf.o
  .text._ZN6SOSIIRI9floatRealEC2EPS0_PKS0_S4_i
-                0x01e71492       0x26 cpu\br23\tools\sdk.elf.o
+                0x01e7aa44       0x26 cpu\br23\tools\sdk.elf.o
  .text._ZN13Shadow_BFNLMSI9floatReal12floatComplex11fixHalfRealE15QueryBufferSizeEii
-                0x01e714b8       0x14 cpu\br23\tools\sdk.elf.o
+                0x01e7aa6a       0x14 cpu\br23\tools\sdk.elf.o
  .text._ZN20IMCRA_NoiseEstimatorI9floatRealE15QueryBufferSizeEi
-                0x01e714cc        0xa cpu\br23\tools\sdk.elf.o
+                0x01e7aa7e        0xa cpu\br23\tools\sdk.elf.o
  .text._ZN19MCRA_NoiseEstimatorI9floatRealE15QueryBufferSizeEi
-                0x01e714d6        0xa cpu\br23\tools\sdk.elf.o
+                0x01e7aa88        0xa cpu\br23\tools\sdk.elf.o
  .text._ZN34SingleChannelNoiseSuppressorInBarkI9floatReal12floatComplexE19QueryTempBufferSizeEii
-                0x01e714e0        0xe cpu\br23\tools\sdk.elf.o
+                0x01e7aa92        0xe cpu\br23\tools\sdk.elf.o
  .text._Z15VectorMulScalarRK6VectorI9floatRealERK6ScalarIS0_ERS1_
-                0x01e714ee       0x2a cpu\br23\tools\sdk.elf.o
+                0x01e7aaa0       0x2a cpu\br23\tools\sdk.elf.o
  .text._ZNK6MatrixI12floatComplexEclEiiii
-                0x01e71518       0x3a cpu\br23\tools\sdk.elf.o
+                0x01e7aaca       0x3a cpu\br23\tools\sdk.elf.o
  .text._ZN13Shadow_BFNLMSI9floatReal12floatComplex11fixHalfRealEC2EPS0_iiR3FFTIS0_S1_ERK6ScalarIS0_ESB_iSB_SB_
-                0x01e71552      0x1be cpu\br23\tools\sdk.elf.o
+                0x01e7ab04      0x1be cpu\br23\tools\sdk.elf.o
  .text._ZNK6VectorI9floatRealEclEiii
-                0x01e71710       0x3c cpu\br23\tools\sdk.elf.o
+                0x01e7acc2       0x3c cpu\br23\tools\sdk.elf.o
  .text._ZNK6VectorI12floatComplexEclEiii
-                0x01e7174c       0x32 cpu\br23\tools\sdk.elf.o
+                0x01e7acfe       0x32 cpu\br23\tools\sdk.elf.o
  .text._ZN18NonlinearProcessorI9floatReal12floatComplexEC2EPS0_iiRK6ScalarIS0_ES7_S7_S7_
-                0x01e7177e      0x1c8 cpu\br23\tools\sdk.elf.o
+                0x01e7ad30      0x1c8 cpu\br23\tools\sdk.elf.o
  .text._Z10VectorCopyRK6VectorI9floatRealERS_I11fixHalfRealE
-                0x01e71946       0x2a cpu\br23\tools\sdk.elf.o
+                0x01e7aef8       0x2a cpu\br23\tools\sdk.elf.o
  .text._ZN12STFTAnalyserI9floatReal12floatComplex11fixHalfRealEC2EPS0_iiRK6VectorIS2_ER3FFTIS0_S1_E
-                0x01e71970       0x4e cpu\br23\tools\sdk.elf.o
+                0x01e7af22       0x4e cpu\br23\tools\sdk.elf.o
  .text._Z10VectorCopyRK6VectorI9floatRealERS1_
-                0x01e719be       0x24 cpu\br23\tools\sdk.elf.o
+                0x01e7af70       0x24 cpu\br23\tools\sdk.elf.o
  .text._ZN15STFTSynthesizerI9floatReal12floatComplex11fixHalfRealEC2EPS0_iiRK6VectorIS2_ER3FFTIS0_S1_E
-                0x01e719e2       0x4e cpu\br23\tools\sdk.elf.o
+                0x01e7af94       0x4e cpu\br23\tools\sdk.elf.o
  .text._Z9VectorSetRK6ScalarI9floatRealER6VectorIS0_E
-                0x01e71a30       0x16 cpu\br23\tools\sdk.elf.o
+                0x01e7afe2       0x16 cpu\br23\tools\sdk.elf.o
  .text._ZN15StaticAllocatorI9floatRealE5allocEj
-                0x01e71a46        0xc cpu\br23\tools\sdk.elf.o
+                0x01e7aff8        0xc cpu\br23\tools\sdk.elf.o
  .text._Z10VectorCopyRK6VectorI11fixHalfRealERS_I9floatRealE
-                0x01e71a52       0x26 cpu\br23\tools\sdk.elf.o
+                0x01e7b004       0x26 cpu\br23\tools\sdk.elf.o
  .text._ZN11VectorArrayI9floatRealEC2ERK6VectorIS0_Ei
-                0x01e71a78       0x2e cpu\br23\tools\sdk.elf.o
+                0x01e7b02a       0x2e cpu\br23\tools\sdk.elf.o
  .text._ZNK6VectorI9floatRealEclERK10Vectorzone
-                0x01e71aa6       0x36 cpu\br23\tools\sdk.elf.o
+                0x01e7b058       0x36 cpu\br23\tools\sdk.elf.o
  .text._Z18VectorOverlapShiftRK6VectorI9floatRealERS1_i
-                0x01e71adc       0x5a cpu\br23\tools\sdk.elf.o
+                0x01e7b08e       0x5a cpu\br23\tools\sdk.elf.o
  .text._Z16VectorMeanSquareRK6VectorI9floatRealER6ScalarIS0_E
-                0x01e71b36       0x32 cpu\br23\tools\sdk.elf.o
+                0x01e7b0e8       0x32 cpu\br23\tools\sdk.elf.o
  .text._Z7logAprxI9floatRealEvRK6ScalarIT_ERS3_
-                0x01e71b68       0x34 cpu\br23\tools\sdk.elf.o
+                0x01e7b11a       0x34 cpu\br23\tools\sdk.elf.o
  .text._Z9log10AprxI9floatRealEvRK6ScalarIT_ERS3_
-                0x01e71b9c       0x1a cpu\br23\tools\sdk.elf.o
+                0x01e7b14e       0x1a cpu\br23\tools\sdk.elf.o
  .text._Z6mag2dbI9floatRealEvRK6ScalarIT_ERS3_
-                0x01e71bb6       0x1a cpu\br23\tools\sdk.elf.o
+                0x01e7b168       0x1a cpu\br23\tools\sdk.elf.o
  .text._Z24VectorConjElementwiseMulRK6VectorI12floatComplexES3_RS1_
-                0x01e71bd0       0x44 cpu\br23\tools\sdk.elf.o
+                0x01e7b182       0x44 cpu\br23\tools\sdk.elf.o
  .text._Z15VectorDivScalarRK6VectorI12floatComplexERK6ScalarI9floatRealERS1_
-                0x01e71c14       0x2e cpu\br23\tools\sdk.elf.o
+                0x01e7b1c6       0x2e cpu\br23\tools\sdk.elf.o
  .text._Z9VectorMaxRK6VectorI9floatRealER6ScalarIS0_ERi
-                0x01e71c42       0x36 cpu\br23\tools\sdk.elf.o
+                0x01e7b1f4       0x36 cpu\br23\tools\sdk.elf.o
  .text._Z20VectorElementwiseMulRK6VectorI9floatRealES3_RS1_
-                0x01e71c78       0x30 cpu\br23\tools\sdk.elf.o
+                0x01e7b22a       0x30 cpu\br23\tools\sdk.elf.o
  .text._Z15VectorNormalizeRK6VectorI12floatComplexERS1_RK6ScalarI9floatRealE
-                0x01e71ca8       0x5e cpu\br23\tools\sdk.elf.o
+                0x01e7b25a       0x5e cpu\br23\tools\sdk.elf.o
  .text._Z27VectorConjEwMulAndNormalizeRK6VectorI12floatComplexES3_RS1_RK6ScalarI9floatRealE
-                0x01e71d06       0x12 cpu\br23\tools\sdk.elf.o
+                0x01e7b2b8       0x12 cpu\br23\tools\sdk.elf.o
  .text._ZN14DelayEstimatorI9floatReal12floatComplexE8EstimateERK6VectorIS0_ES6_R9AllocatorIS0_E
-                0x01e71d18      0x420 cpu\br23\tools\sdk.elf.o
+                0x01e7b2ca      0x420 cpu\br23\tools\sdk.elf.o
  .text._Z16VectorMeanSquareRK6VectorI11fixHalfRealER6ScalarI9floatRealE
-                0x01e72138       0x38 cpu\br23\tools\sdk.elf.o
+                0x01e7b6ea       0x38 cpu\br23\tools\sdk.elf.o
  .text._ZN11VectorArrayI11fixHalfRealEC2ERK6VectorIS0_Ei
-                0x01e72170       0x2e cpu\br23\tools\sdk.elf.o
+                0x01e7b722       0x2e cpu\br23\tools\sdk.elf.o
  .text._ZN13dynamicVectorI12floatComplex9floatRealEC2ER9AllocatorIS1_Eii
-                0x01e7219e       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e7b750       0x2c cpu\br23\tools\sdk.elf.o
  .text._ZN13dynamicVectorI9floatRealS0_EC2ER9AllocatorIS0_Eii
-                0x01e721ca       0x28 cpu\br23\tools\sdk.elf.o
+                0x01e7b77c       0x28 cpu\br23\tools\sdk.elf.o
  .text._Z18MatrixAccessColumnRK6MatrixI12floatComplexER6VectorIS0_Ei
-                0x01e721f2       0x20 cpu\br23\tools\sdk.elf.o
+                0x01e7b7a4       0x20 cpu\br23\tools\sdk.elf.o
  .text._ZN13dynamicVectorI12floatComplex9floatRealED2Ev
-                0x01e72212       0x1c cpu\br23\tools\sdk.elf.o
+                0x01e7b7c4       0x1c cpu\br23\tools\sdk.elf.o
  .text._Z10MatrixCopyRK6MatrixI12floatComplexERS1_
-                0x01e7222e       0x4c cpu\br23\tools\sdk.elf.o
+                0x01e7b7e0       0x4c cpu\br23\tools\sdk.elf.o
  .text._Z18VectorOverlapShiftRK6VectorI11fixHalfRealERS_I9floatRealEi
-                0x01e7227a       0x60 cpu\br23\tools\sdk.elf.o
+                0x01e7b82c       0x60 cpu\br23\tools\sdk.elf.o
  .text._Z23MatrixEwMulAndSumOneDimRK6MatrixI12floatComplexES3_R6VectorIS0_Ei
-                0x01e722da       0x88 cpu\br23\tools\sdk.elf.o
+                0x01e7b88c       0x88 cpu\br23\tools\sdk.elf.o
  .text._Z11VectorMinusRK6VectorI11fixHalfRealERKS_I9floatRealERS5_
-                0x01e72362       0x3e cpu\br23\tools\sdk.elf.o
+                0x01e7b914       0x3e cpu\br23\tools\sdk.elf.o
  .text._ZN13Shadow_BFNLMSI9floatReal12floatComplex11fixHalfRealE18UpdateShadowWeightERK6VectorIS2_ES7_RKS4_IS0_ESA_
-                0x01e723a0      0x108 cpu\br23\tools\sdk.elf.o
+                0x01e7b952      0x108 cpu\br23\tools\sdk.elf.o
  .text._Z25VectorMagRecursiveAverageRK6VectorI12floatComplexERS_I9floatRealERK6ScalarIS4_E
-                0x01e724a8       0x3c cpu\br23\tools\sdk.elf.o
+                0x01e7ba5a       0x3c cpu\br23\tools\sdk.elf.o
  .text._Z15VectorMulScalarRK6VectorI12floatComplexERK6ScalarI9floatRealERS1_
-                0x01e724e4       0x2e cpu\br23\tools\sdk.elf.o
+                0x01e7ba96       0x2e cpu\br23\tools\sdk.elf.o
  .text._Z10VectorPlusRK6VectorI9floatRealES3_RS1_
-                0x01e72512       0x38 cpu\br23\tools\sdk.elf.o
+                0x01e7bac4       0x38 cpu\br23\tools\sdk.elf.o
  .text._Z12VectorDivideRK6VectorI12floatComplexERKS_I9floatRealERS1_RK6ScalarIS4_E
-                0x01e7254a       0x3e cpu\br23\tools\sdk.elf.o
+                0x01e7bafc       0x3e cpu\br23\tools\sdk.elf.o
  .text._Z10VectorPlusRK6VectorI12floatComplexES3_RS1_
-                0x01e72588       0x40 cpu\br23\tools\sdk.elf.o
+                0x01e7bb3a       0x40 cpu\br23\tools\sdk.elf.o
  .text._ZN13Shadow_BFNLMSI9floatReal12floatComplex11fixHalfRealE6filterER6VectorIS2_ES6_S6_P9AllocatorIS0_E
-                0x01e725c8      0x3b6 cpu\br23\tools\sdk.elf.o
+                0x01e7bb7a      0x3b6 cpu\br23\tools\sdk.elf.o
  .text._ZN13Shadow_BFNLMSI9floatReal12floatComplex11fixHalfRealE13SetPathChangeEv
-                0x01e7297e       0x70 cpu\br23\tools\sdk.elf.o
+                0x01e7bf30       0x70 cpu\br23\tools\sdk.elf.o
  .text._Z18VectorOverlapShiftRK6VectorI11fixHalfRealERS1_i
-                0x01e729ee        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7bfa0        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z20VectorElementwiseMulRK6VectorI11fixHalfRealES3_RS_I9floatRealE
-                0x01e729f2       0x64 cpu\br23\tools\sdk.elf.o
+                0x01e7bfa4       0x64 cpu\br23\tools\sdk.elf.o
  .text._ZN11VectorArrayI12floatComplexEppEi
-                0x01e72a56        0xa cpu\br23\tools\sdk.elf.o
+                0x01e7c008        0xa cpu\br23\tools\sdk.elf.o
  .text._ZN12STFTAnalyserI9floatReal12floatComplex11fixHalfRealE7AnalyseERK6VectorIS2_ER11VectorArrayIS1_EP9AllocatorIS0_E
-                0x01e72a60       0x88 cpu\br23\tools\sdk.elf.o
+                0x01e7c012       0x88 cpu\br23\tools\sdk.elf.o
  .text._Z9VectorMaxRK6ScalarI9floatRealER6VectorIS0_E
-                0x01e72ae8       0x20 cpu\br23\tools\sdk.elf.o
+                0x01e7c09a       0x20 cpu\br23\tools\sdk.elf.o
  .text._Z22VectorElementwiseShiftRK6VectorI9floatRealERS1_i
-                0x01e72b08        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7c0ba        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z22VectorRecursiveAverageRK6VectorI9floatRealERS1_RK6ScalarIS0_E
-                0x01e72b0c       0x38 cpu\br23\tools\sdk.elf.o
+                0x01e7c0be       0x38 cpu\br23\tools\sdk.elf.o
  .text._Z9VectorMinRK6VectorI9floatRealES3_RS1_
-                0x01e72b44        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7c0f6        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z12VectorDivideRK6VectorI9floatRealES3_RS1_RK6ScalarIS0_E
-                0x01e72b48        0x6 cpu\br23\tools\sdk.elf.o
+                0x01e7c0fa        0x6 cpu\br23\tools\sdk.elf.o
  .text._Z15VectorCompareBTRK6VectorI9floatRealES3_RS_IiE
-                0x01e72b4e        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7c100        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z19VectorElementwiseOrRK6VectorIiES2_RS0_
-                0x01e72b52       0x30 cpu\br23\tools\sdk.elf.o
+                0x01e7c104       0x30 cpu\br23\tools\sdk.elf.o
  .text._Z21VectorConditionalCopyRK6VectorI9floatRealERKS_IiERS1_
-                0x01e72b82        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7c134        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z16VectorPlusScalarRK6VectorI9floatRealERK6ScalarIS0_ERS1_
-                0x01e72b86        0x6 cpu\br23\tools\sdk.elf.o
+                0x01e7c138        0x6 cpu\br23\tools\sdk.elf.o
  .text._Z11VectorMinusRK6VectorI9floatRealES3_RS1_
-                0x01e72b8c       0x38 cpu\br23\tools\sdk.elf.o
+                0x01e7c13e       0x38 cpu\br23\tools\sdk.elf.o
  .text._ZN20IMCRA_NoiseEstimatorI9floatRealE8EstimateERK6VectorIS0_ERS3_R9AllocatorIS0_E
-                0x01e72bc4      0x2e6 cpu\br23\tools\sdk.elf.o
+                0x01e7c176      0x2e6 cpu\br23\tools\sdk.elf.o
  .text._ZN19MCRA_NoiseEstimatorI9floatRealE8EstimateERK6VectorIS0_ERS3_R9AllocatorIS0_E
-                0x01e72eaa      0x19e cpu\br23\tools\sdk.elf.o
+                0x01e7c45c      0x19e cpu\br23\tools\sdk.elf.o
  .text._Z9VectorMinRK6ScalarI9floatRealER6VectorIS0_E
-                0x01e73048       0x20 cpu\br23\tools\sdk.elf.o
+                0x01e7c5fa       0x20 cpu\br23\tools\sdk.elf.o
  .text._Z20VectorElementwiseMulRK6VectorI12floatComplexERKS_I9floatRealERS1_
-                0x01e73068       0x36 cpu\br23\tools\sdk.elf.o
+                0x01e7c61a       0x36 cpu\br23\tools\sdk.elf.o
  .text._ZN34SingleChannelNoiseSuppressorInBarkI9floatReal12floatComplexE8SuppressERK11VectorArrayIS1_ERKS3_IS0_ES9_RS4_R9AllocatorIS0_E
-                0x01e7309e      0x292 cpu\br23\tools\sdk.elf.o
+                0x01e7c650      0x292 cpu\br23\tools\sdk.elf.o
  .text._Z12VectorGetMagRK6VectorI12floatComplexERS_I9floatRealE
-                0x01e73330       0x2c cpu\br23\tools\sdk.elf.o
+                0x01e7c8e2       0x2c cpu\br23\tools\sdk.elf.o
  .text._Z20VectorElementwiseMulRK6VectorI9floatRealERKS_I11fixHalfRealERS1_
-                0x01e7335c       0x4c cpu\br23\tools\sdk.elf.o
+                0x01e7c90e       0x4c cpu\br23\tools\sdk.elf.o
  .text._ZN15STFTSynthesizerI9floatReal12floatComplex11fixHalfRealE10SynthesizeERK11VectorArrayIS1_ER6VectorIS2_EP9AllocatorIS0_E
-                0x01e733a8      0x108 cpu\br23\tools\sdk.elf.o
+                0x01e7c95a      0x108 cpu\br23\tools\sdk.elf.o
  .text._ZN13dynamicVectorI7fixRealS0_EC2ER9AllocatorIS0_Eii
-                0x01e734b0       0x26 cpu\br23\tools\sdk.elf.o
+                0x01e7ca62       0x26 cpu\br23\tools\sdk.elf.o
  .text._Z10VectorCopyRK6VectorI11fixHalfRealERS_I7fixRealE
-                0x01e734d6        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7ca88        0x4 cpu\br23\tools\sdk.elf.o
  .text._ZNK6VectorI7fixRealEclEiii
-                0x01e734da       0x3c cpu\br23\tools\sdk.elf.o
+                0x01e7ca8c       0x3c cpu\br23\tools\sdk.elf.o
  .text._Z22VectorElementwiseShiftRK6VectorI7fixRealERS1_i
-                0x01e73516        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7cac8        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z10VectorPlusRK6VectorI7fixRealES3_RS1_
-                0x01e7351a        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7cacc        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z11VectorMinusRK6VectorI7fixRealES3_RS1_
-                0x01e7351e        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7cad0        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z10VectorCopyRK6VectorI7fixRealERS_I11fixHalfRealE
-                0x01e73522        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7cad4        0x4 cpu\br23\tools\sdk.elf.o
  .text._Z29VectorConjMulRecursiveAverageRK6VectorI12floatComplexES3_RS1_RK6ScalarI9floatRealE
-                0x01e73526       0x54 cpu\br23\tools\sdk.elf.o
+                0x01e7cad8       0x54 cpu\br23\tools\sdk.elf.o
  .text._Z15VectorMagAndDivRK6VectorI12floatComplexERKS_I9floatRealERK6ScalarIS4_ERS5_
-                0x01e7357a       0x40 cpu\br23\tools\sdk.elf.o
+                0x01e7cb2c       0x40 cpu\br23\tools\sdk.elf.o
  .text._Z10VectorMeanRK6VectorI9floatRealER6ScalarIS0_E
-                0x01e735ba       0x30 cpu\br23\tools\sdk.elf.o
+                0x01e7cb6c       0x30 cpu\br23\tools\sdk.elf.o
  .text._Z22VectorTernaryOperationRKPFvRK6ScalarI9floatRealES3_RS1_ERK6VectorIS0_ESC_RSA_
-                0x01e735ea       0x76 cpu\br23\tools\sdk.elf.o
+                0x01e7cb9c       0x76 cpu\br23\tools\sdk.elf.o
  .text._ZN18NonlinearProcessorI9floatReal12floatComplexE17CalcSuppressCoeffERK6VectorIS0_ERS4_
-                0x01e73660      0x1aa cpu\br23\tools\sdk.elf.o
+                0x01e7cc12      0x1aa cpu\br23\tools\sdk.elf.o
  .text._ZNK6VectorI12floatComplexEclERK10Vectorzone
-                0x01e7380a       0x36 cpu\br23\tools\sdk.elf.o
+                0x01e7cdbc       0x36 cpu\br23\tools\sdk.elf.o
  .text._Z16VectorMeanSquareRK6VectorI12floatComplexER6ScalarI9floatRealE
-                0x01e73840       0x3e cpu\br23\tools\sdk.elf.o
+                0x01e7cdf2       0x3e cpu\br23\tools\sdk.elf.o
  .text._ZN18NonlinearProcessorI9floatReal12floatComplexE7ProcessERK11VectorArrayIS1_ES6_S6_RS4_P9AllocatorIS0_E
-                0x01e7387e      0x344 cpu\br23\tools\sdk.elf.o
+                0x01e7ce30      0x344 cpu\br23\tools\sdk.elf.o
  .text._Z20VectorElementwiseMulRK6VectorI11fixHalfRealERKS_I9floatRealERS1_
-                0x01e73bc2       0x40 cpu\br23\tools\sdk.elf.o
+                0x01e7d174       0x40 cpu\br23\tools\sdk.elf.o
  .text._Z7expAprxI9floatRealEvRK6ScalarIT_ERS3_
-                0x01e73c02       0x40 cpu\br23\tools\sdk.elf.o
+                0x01e7d1b4       0x40 cpu\br23\tools\sdk.elf.o
  .text._ZN15StaticAllocatorI9floatRealE4freeEPS0_j
-                0x01e73c42        0x8 cpu\br23\tools\sdk.elf.o
+                0x01e7d1f4        0x8 cpu\br23\tools\sdk.elf.o
  .text._Z7powAprxI9floatRealEvRK6ScalarIT_ES5_RS3_
-                0x01e73c4a       0x3a cpu\br23\tools\sdk.elf.o
+                0x01e7d1fc       0x3a cpu\br23\tools\sdk.elf.o
  .text._Z8magnAprxI12floatComplex9floatRealEvRK6ScalarIT_ERS2_IT0_E
-                0x01e73c84        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7d236        0x4 cpu\br23\tools\sdk.elf.o
  .text._ZN15StaticAllocatorI7fixRealE5allocEj
-                0x01e73c88        0xc cpu\br23\tools\sdk.elf.o
+                0x01e7d23a        0xc cpu\br23\tools\sdk.elf.o
  .text._ZN15StaticAllocatorI7fixRealE4freeEPS0_j
-                0x01e73c94        0x8 cpu\br23\tools\sdk.elf.o
- .text          0x01e73c9c       0xf8 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
-                0x01e73d8c                get_eng726_ops
- .text          0x01e73d94      0x586 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
-                0x01e73e2e                g726_coder
- .text          0x01e7431a       0x18 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strcat.o)
-                0x01e7431a                strcat
- .text          0x01e74332       0x14 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strchr.o)
-                0x01e74332                strchr
- .text          0x01e74346       0x26 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strncpy.o)
-                0x01e74346                strncpy
- .text          0x01e7436c       0x24 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strrchr.o)
-                0x01e7436c                strrchr
- .text          0x01e74390      0x314 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(adddf3.o)
-                0x01e743d0                __adddf3
- .text          0x01e746a4       0x54 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(fixdfsi.o)
-                0x01e746a4                __fixdfsi
- .text          0x01e746f8       0x4c C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(floatsidf.o)
-                0x01e746f8                __floatsidf
- .text          0x01e74744      0x2fa C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(muldf3.o)
-                0x01e7477a                __muldf3
- .text          0x01e74a3e        0x6 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(subdf3.o)
-                0x01e74a3e                __subdf3
- .text          0x01e74a44       0x10 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(udivdi3.o)
-                0x01e74a44                __udivdi3
- .text          0x01e74a54      0x226 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(udivmoddi4.o)
-                0x01e74a54                __udivmoddi4
- .text          0x01e74c7a       0x3c C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(fixunsdfsi.o)
-                0x01e74c7a                __fixunsdfsi
- .text          0x01e74cb6       0x34 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(floatunsidf.o)
-                0x01e74cb6                __floatunsidf
+                0x01e7d246        0x8 cpu\br23\tools\sdk.elf.o
+ .text          0x01e7d24e       0xf8 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+                0x01e7d33e                get_eng726_ops
+ .text          0x01e7d346      0x586 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+                0x01e7d3e0                g726_coder
+ .text          0x01e7d8cc       0x18 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strcat.o)
+                0x01e7d8cc                strcat
+ .text          0x01e7d8e4       0x14 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strchr.o)
+                0x01e7d8e4                strchr
+ .text          0x01e7d8f8       0x26 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strncpy.o)
+                0x01e7d8f8                strncpy
+ .text          0x01e7d91e       0x24 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-strrchr.o)
+                0x01e7d91e                strrchr
+ .text          0x01e7d942      0x314 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(adddf3.o)
+                0x01e7d982                __adddf3
+ .text          0x01e7dc56       0x54 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(fixdfsi.o)
+                0x01e7dc56                __fixdfsi
+ .text          0x01e7dcaa       0x4c C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(floatsidf.o)
+                0x01e7dcaa                __floatsidf
+ .text          0x01e7dcf6      0x2fa C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(muldf3.o)
+                0x01e7dd2c                __muldf3
+ .text          0x01e7dff0        0x6 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(subdf3.o)
+                0x01e7dff0                __subdf3
+ .text          0x01e7dff6       0x10 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(udivdi3.o)
+                0x01e7dff6                __udivdi3
+ .text          0x01e7e006      0x226 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(udivmoddi4.o)
+                0x01e7e006                __udivmoddi4
+ .text          0x01e7e22c       0x3c C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(fixunsdfsi.o)
+                0x01e7e22c                __fixunsdfsi
+ .text          0x01e7e268       0x34 C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a(floatunsidf.o)
+                0x01e7e268                __floatunsidf
  *(.LOG_TAG_CONST*)
  *(.rodata*)
  .rodata.str1.1
-                0x01e74cea      0x864 cpu\br23\tools\sdk.elf.o
-                                0x893 (size before relaxing)
- *fill*         0x01e7554e        0x2 
- .rodata        0x01e75550     0x3688 cpu\br23\tools\sdk.elf.o
- .rodata.cst16  0x01e78bd8       0x20 cpu\br23\tools\sdk.elf.o
- .rodata.cst4   0x01e78bf8        0x4 cpu\br23\tools\sdk.elf.o
+                0x01e7e29c     0x1a45 cpu\br23\tools\sdk.elf.o
+                               0x1a5f (size before relaxing)
+ *fill*         0x01e7fce1        0xf 
+ .rodata.str1.16
+                0x01e7fcf0     0x1e10 cpu\br23\tools\sdk.elf.o
+                               0x1e0a (size before relaxing)
+ .rodata        0x01e81b00    0x1287c cpu\br23\tools\sdk.elf.o
+ .rodata.cst16  0x01e9437c       0x20 cpu\br23\tools\sdk.elf.o
+ .rodata.cst4   0x01e9439c        0x4 cpu\br23\tools\sdk.elf.o
+ .rodata.cst8   0x01e943a0        0x8 cpu\br23\tools\sdk.elf.o
  .rodata._ZTV15StaticAllocatorI9floatRealE
-                0x01e78bfc       0x10 cpu\br23\tools\sdk.elf.o
+                0x01e943a8       0x10 cpu\br23\tools\sdk.elf.o
  .rodata._ZTV15StaticAllocatorI7fixRealE
-                0x01e78c0c       0x10 cpu\br23\tools\sdk.elf.o
- .rodata.cst8   0x01e78c1c        0x8 cpu\br23\tools\sdk.elf.o
- .rodata.cst32  0x01e78c24       0x20 cpu\br23\tools\sdk.elf.o
- .rodata        0x01e78c44       0x18 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
-                0x01e78c44                eng726_ops
- .rodata        0x01e78c5c       0x58 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
- .rodata.cst32  0x01e78cb4       0x60 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
- .rodata        0x01e78d14      0x281 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-ctype_.o)
-                0x01e78e94                _ctype_
-                0x01e78f98                . = ALIGN (0x4)
- *fill*         0x01e78f95        0x3 
-                0x01e78f98                __VERSION_BEGIN = .
+                0x01e943b8       0x10 cpu\br23\tools\sdk.elf.o
+ .rodata.cst32  0x01e943c8       0x20 cpu\br23\tools\sdk.elf.o
+ .rodata        0x01e943e8       0x18 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+                0x01e943e8                eng726_ops
+ .rodata        0x01e94400       0x58 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+ .rodata.cst32  0x01e94458       0x60 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+ .rodata        0x01e944b8      0x281 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-ctype_.o)
+                0x01e94638                _ctype_
+                0x01e9473c                . = ALIGN (0x4)
+ *fill*         0x01e94739        0x3 
+                0x01e9473c                __VERSION_BEGIN = .
  *(.version)
- .version       0x01e78f98       0x1e include_lib/liba/br23/update.a(version.z.o)
-                0x01e78f98                lib_update_version
-                0x01e78fb6                __VERSION_END = .
-                0x01e78fb8                . = ALIGN (0x4)
- *fill*         0x01e78fb6        0x2 
-                0x01e78fb8                text_code_end = .
-                0x01e78fb8                update_code_start = .
+ .version       0x01e9473c       0x1e include_lib/liba/br23/update.a(version.z.o)
+                0x01e9473c                lib_update_version
+                0x01e9475a                __VERSION_END = .
+                0x01e9475c                . = ALIGN (0x4)
+ *fill*         0x01e9475a        0x2 
+                0x01e9475c                text_code_end = .
+                0x01e9475c                update_code_start = .
  *(.bt_updata_ram_code)
  .bt_updata_ram_code
-                0x01e78fb8      0x1c6 cpu\br23\tools\sdk.elf.o
+                0x01e9475c      0x1e4 cpu\br23\tools\sdk.elf.o
  *(.update_const)
- *fill*         0x01e7917e        0x2 
- .update_const  0x01e79180      0x15e cpu\br23\tools\sdk.elf.o
+ .update_const  0x01e94940      0x15e cpu\br23\tools\sdk.elf.o
  *(.update_code)
- .update_code   0x01e792de      0xf6c cpu\br23\tools\sdk.elf.o
-                0x01e7a24a                update_code_end = .
-                0x01e7a24a                driver_code_start = .
-                0x01e7a24c                . = ALIGN (0x4)
- *fill*         0x01e7a24a        0x2 
-                0x01e7a24c                _SPI_CODE_START = .
+ .update_code   0x01e94a9e     0x14de cpu\br23\tools\sdk.elf.o
+                0x01e95f7c                update_code_end = .
+                0x01e95f7c                driver_code_start = .
+                0x01e95f7c                . = ALIGN (0x4)
+                0x01e95f7c                _SPI_CODE_START = .
  *(.spi_code)
-                0x01e7a24c                . = ALIGN (0x4)
-                0x01e7a24c                _SPI_CODE_END = .
-                0x01e7a24c                clock_critical_handler_begin = .
+                0x01e95f7c                . = ALIGN (0x4)
+                0x01e95f7c                _SPI_CODE_END = .
+                0x01e95f7c                clock_critical_handler_begin = .
  *(.clock_critical_txt)
  .clock_critical_txt
-                0x01e7a24c       0x28 cpu\br23\tools\sdk.elf.o
-                0x01e7a24c                clock_uart_update
-                0x01e7a254                clock_chargestore
-                0x01e7a25c                clock_uart
-                0x01e7a264                clock_lrc
-                0x01e7a26c                clock_port
-                0x01e7a274                clock_critical_handler_end = .
-                0x01e7a274                CLOCK_CODE_START = .
+                0x01e95f7c       0x28 cpu\br23\tools\sdk.elf.o
+                0x01e95f7c                clock_uart_update
+                0x01e95f84                clock_chargestore
+                0x01e95f8c                clock_uart
+                0x01e95f94                clock_lrc
+                0x01e95f9c                clock_port
+                0x01e95fa4                clock_critical_handler_end = .
+                0x01e95fa4                CLOCK_CODE_START = .
  *(.clock_code)
- .clock_code    0x01e7a274      0x5ea cpu\br23\tools\sdk.elf.o
+ .clock_code    0x01e95fa4      0x8ca cpu\br23\tools\sdk.elf.o
  *(.clock_const)
- .clock_const   0x01e7a85e        0x4 cpu\br23\tools\sdk.elf.o
-                0x000005ee                CLOCK_CODE_SIZE = ABSOLUTE ((. - CLOCK_CODE_START))
+ .clock_const   0x01e9686e        0x4 cpu\br23\tools\sdk.elf.o
+                0x000008ce                CLOCK_CODE_SIZE = ABSOLUTE ((. - CLOCK_CODE_START))
  *(.debug_code)
  *(.debug_const)
  *(.power_code)
  *(.power_const)
  *(.uart_code)
- .uart_code     0x01e7a862      0xd48 cpu\br23\tools\sdk.elf.o
+ .uart_code     0x01e96872      0xd30 cpu\br23\tools\sdk.elf.o
  *(.uart_const)
-                0x01e7b5aa                driver_code_end = .
-                0x01e7b5ac                . = ALIGN (0x4)
- *fill*         0x01e7b5aa        0x2 
+                0x01e975a2                driver_code_end = .
+                0x01e975a4                . = ALIGN (0x4)
+ *fill*         0x01e975a2        0x2 
                 0x00000000                . = ORIGIN (ram0)
                 0x00000000                _data_code_begin = .
                 0x00000000                bank_code_run_addr = .
                 0x00000000                common_code_run_addr = .
 
-.data           0x00000000     0x4710
+.data           0x00000000     0x4cf4
  *(.data_magic)
  .data_magic    0x00000000       0x40 cpu\br23\tools\sdk.elf.o
                 0x00000000                data_magic
@@ -4780,125 +4782,125 @@ LOAD include_lib/liba/br23/font.a
  *(.flushinv_icache)
  *(.volatile_ram_code)
  .volatile_ram_code
-                0x00000040     0x1126 cpu\br23\tools\sdk.elf.o
-                0x0000043c                exit_continue_mode
-                0x00000486                enter_continue_mode
-                0x0000049a                read_flash_id
-                0x00000546                sfc_drop_cache
-                0x000005bc                __udelay
-                0x00000630                norflash_erase
-                0x000006ba                flushinv_dcache_api
+                0x00000040     0x1132 cpu\br23\tools\sdk.elf.o
+                0x00000432                exit_continue_mode
+                0x0000047c                enter_continue_mode
+                0x00000490                read_flash_id
+                0x0000053c                sfc_drop_cache
+                0x000005b2                __udelay
+                0x00000626                norflash_erase
+                0x000006b0                flushinv_dcache_api
                 0x000007dc                spi_cache_way_switch
                 0x000008c2                bredr_link_clk_offset
-                0x00000af0                switch_to_hrc
-                0x00000b3a                spi_soft_writebyte
-                0x00000c92                spi_soft_readbyte
-                0x00000cfc                ze_flash_cam_patch
-                0x00000dc6                check_flash_type
-                0x00000f00                spi_for_maskrom_init
-                0x00000f18                hw_mmu_disable
-                0x000010a0                audio_bt_time_read
-                0x00001148                lc_local_slot_bitoff
+                0x00000afc                switch_to_hrc
+                0x00000b46                spi_soft_writebyte
+                0x00000c9e                spi_soft_readbyte
+                0x00000d08                ze_flash_cam_patch
+                0x00000dd2                check_flash_type
+                0x00000f0c                spi_for_maskrom_init
+                0x00000f24                hw_mmu_disable
+                0x000010ac                audio_bt_time_read
+                0x00001154                lc_local_slot_bitoff
  .volatile_ram_code
-                0x00001166      0x158 include_lib/liba/br23/cpu.a(startup.S.o)
-                0x00001166                __BT_UPDATA_JUMP
-                0x000011e6                __JUMP_TO_MASKROM
-                0x0000122c                __DEV_UPDATA_JUMP
-                0x000012ac                exception_irq_handler
+                0x00001172      0x158 include_lib/liba/br23/cpu.a(startup.S.o)
+                0x00001172                __BT_UPDATA_JUMP
+                0x000011f2                __JUMP_TO_MASKROM
+                0x00001238                __DEV_UPDATA_JUMP
+                0x000012b8                exception_irq_handler
  *(.os_critical_code)
  .os_critical_code
-                0x000012be      0x532 cpu\br23\tools\sdk.elf.o
-                0x000012f4                vmalloc_
-                0x000013f4                jiffies_half_msec
-                0x0000144c                jiffies_msec
-                0x00001484                vfree_
-                0x00001550                vcopy_
-                0x0000159c                vfree_v2
-                0x00001642                vmalloc_v2
+                0x000012ca      0x6b0 cpu\br23\tools\sdk.elf.o
+                0x00001300                jiffies_half_msec
+                0x00001358                jiffies_msec
+                0x00001360                vmalloc_
+                0x000014e4                vfree_
+                0x00001606                vcopy_
+                0x00001652                vfree_v2
+                0x0000172a                vmalloc_v2
  *(.chargebox_code)
  *(.os_code)
- .os_code       0x000017f0     0x18aa cpu\br23\tools\sdk.elf.o
+ .os_code       0x0000197a     0x1a3c cpu\br23\tools\sdk.elf.o
  *(.os_const)
  *(.ui_ram)
  *(.fat_data_code)
  .fat_data_code
-                0x0000309a      0x238 cpu\br23\tools\sdk.elf.o
+                0x000033b6      0x238 cpu\br23\tools\sdk.elf.o
  *(.fm_code)
-                0x000032d4                . = ALIGN (0x4)
- *fill*         0x000032d2        0x2 
-                0x000032d4                media_data_code_start = .
-                0x000032d4                . = ALIGN (0x4)
+                0x000035f0                . = ALIGN (0x4)
+ *fill*         0x000035ee        0x2 
+                0x000035f0                media_data_code_start = .
+                0x000035f0                . = ALIGN (0x4)
  *(.sbc_eng_code)
- .sbc_eng_code  0x000032d4       0xc4 cpu\br23\tools\sdk.elf.o
-                0x00003398                . = ALIGN (0x4)
-                0x00003398                AudioEffects_data_code_begin = .
-                0x00003398                AudioEffects_data_code_end = .
+ .sbc_eng_code  0x000035f0       0xc4 cpu\br23\tools\sdk.elf.o
+                0x000036b4                . = ALIGN (0x4)
+                0x000036b4                AudioEffects_data_code_begin = .
+                0x000036b4                AudioEffects_data_code_end = .
                 0x00000000                AudioEffects_data_code_size = (AudioEffects_data_code_end - AudioEffects_data_code_begin)
-                0x00003398                media_data_code_end = .
-                0x00003398                . = ALIGN (0x4)
-                0x00003398                _data_code_end = .
-                0x00003398                _cpu_store_begin = .
-                0x00003398                . = ALIGN (0x4)
+                0x000036b4                media_data_code_end = .
+                0x000036b4                . = ALIGN (0x4)
+                0x000036b4                _data_code_end = .
+                0x000036b4                _cpu_store_begin = .
+                0x000036b4                . = ALIGN (0x4)
  *(.data*)
- *fill*         0x00003398        0x8 
- .data          0x000033a0      0x320 cpu\br23\tools\sdk.elf.o
- .data          0x000036c0        0x4 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-ctype_.o)
-                0x000036c0                __ctype_ptr__
+ *fill*         0x000036b4        0xc 
+ .data          0x000036c0      0x340 cpu\br23\tools\sdk.elf.o
+ .data          0x00003a00        0x4 C:\JL\pi32\pi32v2-lib\r3\libc.a(lib_a-ctype_.o)
+                0x00003a00                __ctype_ptr__
  *(.cvsd_data)
- .cvsd_data     0x000036c4       0x14 cpu\br23\tools\sdk.elf.o
-                0x000036d8                . = ALIGN (0x4)
-                0x000036d8                dec_board_param_mem_begin = .
+ .cvsd_data     0x00003a04       0x14 cpu\br23\tools\sdk.elf.o
+                0x00003a18                . = ALIGN (0x4)
+                0x00003a18                dec_board_param_mem_begin = .
  *(.dec_board_param_mem)
-                0x000036d8                dec_board_param_mem_end = .
-                0x000036d8                . = ALIGN (0x4)
+                0x00003a18                dec_board_param_mem_end = .
+                0x00003a18                . = ALIGN (0x4)
  *(.sbc_eng_code)
-                0x000036d8                . = ALIGN (0x4)
-                0x000036e0                . = ALIGN (0x20)
- *fill*         0x000036d8        0x8 
-                0x000036e0                btstack_data_start = .
+                0x00003a18                . = ALIGN (0x4)
+                0x00003a20                . = ALIGN (0x20)
+ *fill*         0x00003a18        0x8 
+                0x00003a20                btstack_data_start = .
  *(.bt_stack_data)
  .bt_stack_data
-                0x000036e0      0x104 cpu\br23\tools\sdk.elf.o
+                0x00003a20      0x104 cpu\br23\tools\sdk.elf.o
  *(.ble_db_data)
  *(.ble_sm_data)
- .ble_sm_data   0x000037e4        0x4 cpu\br23\tools\sdk.elf.o
+ .ble_sm_data   0x00003b24        0x4 cpu\br23\tools\sdk.elf.o
  *(.ble_att_data)
  *(.ble_gatt_data)
-                0x000037e8                BTSTACK_LE_HOST_MESH_DATA_START = .
-                0x000037e8                . = ((. + 0x3) & 0xfffffffc)
-                0x000037e8                _net_buf_pool_list = .
+                0x00003b28                BTSTACK_LE_HOST_MESH_DATA_START = .
+                0x00003b28                . = ((. + 0x3) & 0xfffffffc)
+                0x00003b28                _net_buf_pool_list = .
  *(._net_buf_pool.static.*)
  *(.ble_mesh_data)
  *(.ble_mesh_tinycrypt_data)
                 0x00000000                BTSTACK_LE_HOST_MESH_DATA_SIZE = ABSOLUTE ((. - BTSTACK_LE_HOST_MESH_DATA_START))
-                0x000037e8                btstack_data_end = .
-                0x000037e8                . = ALIGN (0x4)
-                0x000037e8                btctler_data_start = .
-                0x000037e8                BTCTLER_CONTROLLER_DATA_START = .
+                0x00003b28                btstack_data_end = .
+                0x00003b28                . = ALIGN (0x4)
+                0x00003b28                btctler_data_start = .
+                0x00003b28                BTCTLER_CONTROLLER_DATA_START = .
  *(.bt_rf_data)
- .bt_rf_data    0x000037e8      0x405 cpu\br23\tools\sdk.elf.o
+ .bt_rf_data    0x00003b28      0x405 cpu\br23\tools\sdk.elf.o
  *(.vendor_manager_data)
  *(.device_manager_data)
  *(.hci_controller_data)
- *fill*         0x00003bed        0x3 
+ *fill*         0x00003f2d        0x3 
  .hci_controller_data
-                0x00003bf0       0xbc cpu\br23\tools\sdk.elf.o
+                0x00003f30       0xbc cpu\br23\tools\sdk.elf.o
  *(.hci_interface_data)
                 0x000004c4                BTCTLER_CONTROLLER_DATA_SIZE = ABSOLUTE ((. - BTCTLER_CONTROLLER_DATA_START))
-                0x00003cac                BTCTLER_LE_CONTROLLER_DATA_START = .
+                0x00003fec                BTCTLER_LE_CONTROLLER_DATA_START = .
  *(.ble_ll_data)
- .ble_ll_data   0x00003cac        0xc cpu\br23\tools\sdk.elf.o
+ .ble_ll_data   0x00003fec        0xc cpu\br23\tools\sdk.elf.o
  *(.ble_hci_data)
- .ble_hci_data  0x00003cb8       0xad cpu\br23\tools\sdk.elf.o
+ .ble_hci_data  0x00003ff8       0xad cpu\br23\tools\sdk.elf.o
  *(.classic_hci_data)
  *(.ble_rf_data)
- *fill*         0x00003d65        0x3 
- .ble_rf_data   0x00003d68       0x10 cpu\br23\tools\sdk.elf.o
+ *fill*         0x000040a5        0x3 
+ .ble_rf_data   0x000040a8       0x10 cpu\br23\tools\sdk.elf.o
                 0x000000cc                BTCTLER_LE_CONTROLLER_DATA_SIZE = ABSOLUTE ((. - BTCTLER_LE_CONTROLLER_DATA_START))
-                0x00003d78                BTCTLER_CL_DATA_START = .
+                0x000040b8                BTCTLER_CL_DATA_START = .
  *(.classic_lmp_data)
  .classic_lmp_data
-                0x00003d78       0xb8 cpu\br23\tools\sdk.elf.o
+                0x000040b8       0xb8 cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_auth_data)
  *(.classic_lmp_bigint_data)
  *(.classic_lmp_crypt_data)
@@ -4907,15 +4909,15 @@ LOAD include_lib/liba/br23/font.a
  *(.classic_lmp_hmac_data)
  *(.classic_rf_data)
  .classic_rf_data
-                0x00003e30       0x1a cpu\br23\tools\sdk.elf.o
+                0x00004170       0x1a cpu\br23\tools\sdk.elf.o
  *(.classic_bb_data)
                 0x000000d2                BTCTLER_CL_DATA_SIZE = ABSOLUTE ((. - BTCTLER_CL_DATA_START))
-                0x00003e4a                btctler_data_end = .
-                0x00003e4c                . = ALIGN (0x4)
- *fill*         0x00003e4a        0x2 
-                0x00003e4c                . = ALIGN (0x4)
-                0x00003e4c                system_data_start = .
-                0x00003e4c                _video_subdev_begin = .
+                0x0000418a                btctler_data_end = .
+                0x0000418c                . = ALIGN (0x4)
+ *fill*         0x0000418a        0x2 
+                0x0000418c                . = ALIGN (0x4)
+                0x0000418c                system_data_start = .
+                0x0000418c                _video_subdev_begin = .
                 [!provide]                PROVIDE (video_subdev_begin, .)
  *(.video_subdev.0)
  *(.video_subdev.1)
@@ -4923,115 +4925,115 @@ LOAD include_lib/liba/br23/font.a
  *(.video_subdev.3)
  *(.video_subdev.4)
  *(.video_subdev.5)
-                0x00003e4c                _video_subdev_end = .
+                0x0000418c                _video_subdev_end = .
                 [!provide]                PROVIDE (video_subdev_end, .)
-                0x00003e4c                _audio_subdev_begin = .
+                0x0000418c                _audio_subdev_begin = .
                 [!provide]                PROVIDE (audio_subdev_begin, .)
  *(.audio_subdev.0)
  *(.audio_subdev.1)
  *(.audio_subdev.2)
  *(.audio_subdev.3)
-                0x00003e4c                _audio_subdev_end = .
+                0x0000418c                _audio_subdev_end = .
                 [!provide]                PROVIDE (audio_subdev_end, .)
-                0x00003e4c                _iic_device_begin = .
+                0x0000418c                _iic_device_begin = .
                 [!provide]                PROVIDE (iic_device_begin, .)
  *(.iic)
-                0x00003e4c                _iic_device_end = .
+                0x0000418c                _iic_device_end = .
                 [!provide]                PROVIDE (iic_device_end, .)
-                0x00003e4c                _avin_spi_device_begin = .
+                0x0000418c                _avin_spi_device_begin = .
                 [!provide]                PROVIDE (avin_spi_device_begin, .)
  *(.sw_spi)
-                0x00003e4c                _avin_spi_device_end = .
+                0x0000418c                _avin_spi_device_end = .
                 [!provide]                PROVIDE (avin_spi_device_end, .)
-                0x00003e4c                _video_dev_begin = .
+                0x0000418c                _video_dev_begin = .
                 [!provide]                PROVIDE (video_dev_begin, .)
  *(.video_device)
-                0x00003e4c                _video_dev_end = .
+                0x0000418c                _video_dev_end = .
                 [!provide]                PROVIDE (video_dev_end, .)
-                0x00003e4c                _key_driver_ops_begin = .
+                0x0000418c                _key_driver_ops_begin = .
                 [!provide]                PROVIDE (key_driver_ops_begin, .)
  *(.key_driver_ops)
-                0x00003e4c                _key_driver_ops_end = .
+                0x0000418c                _key_driver_ops_end = .
                 [!provide]                PROVIDE (key_driver_ops_end, .)
-                0x00003e4c                _touch_driver_begin = .
+                0x0000418c                _touch_driver_begin = .
                 [!provide]                PROVIDE (touch_driver_begin, .)
  *(.touch_driver)
-                0x00003e4c                _touch_driver_end = .
+                0x0000418c                _touch_driver_end = .
                 [!provide]                PROVIDE (touch_driver_end, .)
-                0x00003e4c                _static_hi_timer_begin = .
+                0x0000418c                _static_hi_timer_begin = .
                 [!provide]                PROVIDE (static_hi_timer_begin, .)
  *(.hi_timer)
-                0x00003e4c                _static_hi_timer_end = .
+                0x0000418c                _static_hi_timer_end = .
                 [!provide]                PROVIDE (static_hi_timer_end, .)
-                0x00003e4c                _sys_cpu_timer_begin = .
-                0x00003e4c                PROVIDE (sys_cpu_timer_begin, .)
+                0x0000418c                _sys_cpu_timer_begin = .
+                0x0000418c                PROVIDE (sys_cpu_timer_begin, .)
  *(.sys_cpu_timer)
-                0x00003e4c                _sys_cpu_timer_end = .
-                0x00003e4c                PROVIDE (sys_cpu_timer_end, .)
-                0x00003e4c                _sys_config_begin = .
+                0x0000418c                _sys_cpu_timer_end = .
+                0x0000418c                PROVIDE (sys_cpu_timer_end, .)
+                0x0000418c                _sys_config_begin = .
                 [!provide]                PROVIDE (sys_config_begin, .)
  *(.sys_cfg)
-                0x00003e4c                _sys_config_end = .
+                0x0000418c                _sys_config_end = .
                 [!provide]                PROVIDE (sys_config_end, .)
-                0x00003e4c                _sys_fat_begin = .
+                0x0000418c                _sys_fat_begin = .
                 [!provide]                PROVIDE (sys_fat_begin, .)
  *(.fs_fat)
-                0x00003e4c                _sys_fat_end = .
+                0x0000418c                _sys_fat_end = .
                 [!provide]                PROVIDE (sys_fat_end, .)
-                0x00003e4c                _app_begin = .
-                0x00003e4c                PROVIDE (app_begin, .)
+                0x0000418c                _app_begin = .
+                0x0000418c                PROVIDE (app_begin, .)
  *(.app)
-                0x00003e4c                _app_end = .
-                0x00003e4c                PROVIDE (app_end, .)
-                0x00003e4c                _os_begin = .
+                0x0000418c                _app_end = .
+                0x0000418c                PROVIDE (app_end, .)
+                0x0000418c                _os_begin = .
                 [!provide]                PROVIDE (os_begin, .)
  *(.os_str)
- .os_str        0x00003e4c        0x6 cpu\br23\tools\sdk.elf.o
+ .os_str        0x0000418c      0x299 cpu\br23\tools\sdk.elf.o
  *(.os_data)
- *fill*         0x00003e52        0x2 
- .os_data       0x00003e54       0x38 cpu\br23\tools\sdk.elf.o
-                0x00003e8c                _os_end = .
+ *fill*         0x00004425        0x3 
+ .os_data       0x00004428       0x38 cpu\br23\tools\sdk.elf.o
+                0x00004460                _os_end = .
                 [!provide]                PROVIDE (os_end, .)
  *(.crypto_ecdh_data)
  *(.crypto_data)
  *(.mem_data)
- .mem_data      0x00003e8c       0x10 cpu\br23\tools\sdk.elf.o
+ .mem_data      0x00004460       0x10 cpu\br23\tools\sdk.elf.o
  *(.os_port_data)
  *(.uECC_data)
  *(.ECDH_sample_data)
-                0x00003e9c                __movable_slot_start = .
+                0x00004470                __movable_slot_start = .
  *(movable.slot.*)
-                0x00003e9c                __movable_slot_end = .
-                0x00003e9c                system_data_end = .
-                0x00003e9c                . = ALIGN (0x4)
-                0x00003e9c                media_data_start = .
-                0x00003e9c                . = ALIGN (0x4)
-                0x00003e9c                EQ_COEFF_BASE = .
-                0x000043a4                . = (EQ_COEFF_BASE + ((0x4 * EQ_SECTION_NUM) * 0xe))
- *fill*         0x00003e9c      0x508 
-                0x000043a4                . = ALIGN (0x4)
+                0x00004470                __movable_slot_end = .
+                0x00004470                system_data_end = .
+                0x00004470                . = ALIGN (0x4)
+                0x00004470                media_data_start = .
+                0x00004470                . = ALIGN (0x4)
+                0x00004470                EQ_COEFF_BASE = .
+                0x00004978                . = (EQ_COEFF_BASE + ((0x4 * EQ_SECTION_NUM) * 0xe))
+ *fill*         0x00004470      0x508 
+                0x00004978                . = ALIGN (0x4)
  *(.jlsp_data)
-                0x000043a4                . = ALIGN (0x4)
+                0x00004978                . = ALIGN (0x4)
  *(.dns_common_data)
  *(.dns_param_data_single)
  *(.dns_param_data_dual)
-                0x000043a4                . = ALIGN (0x4)
+                0x00004978                . = ALIGN (0x4)
  *(.aec_data)
- .aec_data      0x000043a4       0xe4 cpu\br23\tools\sdk.elf.o
-                0x00004488                . = ALIGN (0x4)
+ .aec_data      0x00004978       0xe4 cpu\br23\tools\sdk.elf.o
+                0x00004a5c                . = ALIGN (0x4)
  *(.res_data)
-                0x00004488                . = ALIGN (0x4)
+                0x00004a5c                . = ALIGN (0x4)
  *(.ns_data)
- .ns_data       0x00004488       0x70 cpu\br23\tools\sdk.elf.o
-                0x000044f8                . = ALIGN (0x4)
+ .ns_data       0x00004a5c       0x70 cpu\br23\tools\sdk.elf.o
+                0x00004acc                . = ALIGN (0x4)
  *(.der_data)
-                0x000044f8                . = ALIGN (0x4)
+                0x00004acc                . = ALIGN (0x4)
  *(.nlp_data)
-                0x000044f8                . = ALIGN (0x4)
+                0x00004acc                . = ALIGN (0x4)
  *(.qmf_data)
-                0x000044f8                . = ALIGN (0x4)
+                0x00004acc                . = ALIGN (0x4)
  *(.fft_data)
-                0x000044f8                . = ALIGN (0x4)
+                0x00004acc                . = ALIGN (0x4)
  *(.bt_audioplc_data)
  *(.sms_data)
  *(.pcm_data)
@@ -5043,11 +5045,11 @@ LOAD include_lib/liba/br23/font.a
  *(.mp3_data)
  *(.mp3_dec_data)
  *(.msbc_data)
- .msbc_data     0x000044f8        0x4 cpu\br23\tools\sdk.elf.o
+ .msbc_data     0x00004acc        0x4 cpu\br23\tools\sdk.elf.o
  *(.mty_data)
  *(.mp3tsy_dec_data)
  *(.sbc_data)
- .sbc_data      0x000044fc        0x4 cpu\br23\tools\sdk.elf.o
+ .sbc_data      0x00004ad0        0x4 cpu\br23\tools\sdk.elf.o
  *(.sine_data)
  *(.wma_data)
  *(.wma_dec_data)
@@ -5076,7 +5078,7 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_buf_sync_data)
  *(.audio_dec_app_data)
  .audio_dec_app_data
-                0x00004500        0x8 cpu\br23\tools\sdk.elf.o
+                0x00004ad4        0x8 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_app_sync_data)
  *(.audio_dig_vol_data)
  *(.audio_echo_reverb_data)
@@ -5088,10 +5090,10 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_energy_detect_data)
  *(.audio_eq_data)
  .audio_eq_data
-                0x00004508       0x74 cpu\br23\tools\sdk.elf.o
+                0x00004adc       0x74 cpu\br23\tools\sdk.elf.o
  *(.audio_drc_data)
  .audio_drc_data
-                0x0000457c        0x8 cpu\br23\tools\sdk.elf.o
+                0x00004b50        0x8 cpu\br23\tools\sdk.elf.o
  *(.audio_eq_drc_apply_data)
  *(.audio_equalloudness_data)
  *(.audio_howling_data)
@@ -5099,7 +5101,7 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_noisegate_data)
  *(.audio_output_dac_data)
  .audio_output_dac_data
-                0x00004584        0x4 cpu\br23\tools\sdk.elf.o
+                0x00004b58        0x4 cpu\br23\tools\sdk.elf.o
  *(.audio_pemafrow_data)
  *(.audio_pitch_data)
  *(.audio_pitchspeed_data)
@@ -5115,7 +5117,7 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_dec_localtws_data)
  *(.audio_dec_a2dp_data)
  .audio_dec_a2dp_data
-                0x00004588        0x8 cpu\br23\tools\sdk.elf.o
+                0x00004b5c        0x8 cpu\br23\tools\sdk.elf.o
  *(.audio_dec_esco_data)
  *(.audio_dec_file_data)
  *(.audio_dec_pcm_data)
@@ -5128,19 +5130,19 @@ LOAD include_lib/liba/br23/font.a
  *(.speex_encoder_data)
  *(.sbc_encoder_data)
  .sbc_encoder_data
-                0x00004590        0x4 cpu\br23\tools\sdk.elf.o
+                0x00004b64        0x4 cpu\br23\tools\sdk.elf.o
  *(.opus_encoder_data)
  *(.prevent_task_fill_data)
  *(.audio_cfifo_data)
  *(.audio_track_data)
  .audio_track_data
-                0x00004594        0x8 cpu\br23\tools\sdk.elf.o
+                0x00004b68        0x8 cpu\br23\tools\sdk.elf.o
  *(.audio_adc_data)
  .audio_adc_data
-                0x0000459c        0x4 cpu\br23\tools\sdk.elf.o
+                0x00004b70        0x4 cpu\br23\tools\sdk.elf.o
  *(.audio_dac_data)
  .audio_dac_data
-                0x000045a0        0x6 cpu\br23\tools\sdk.elf.o
+                0x00004b74        0x6 cpu\br23\tools\sdk.elf.o
  *(.audio_linein_data)
  *(.audio_link_data)
  *(.audio_sample_sync_data)
@@ -5148,123 +5150,123 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_spdif_data)
  *(.audio_src_data)
  *(.audio_src_base_data)
- *fill*         0x000045a6        0x2 
+ *fill*         0x00004b7a        0x2 
  .audio_src_base_data
-                0x000045a8       0x64 cpu\br23\tools\sdk.elf.o
+                0x00004b7c       0x64 cpu\br23\tools\sdk.elf.o
  *(.effectrs_sync_data)
  *(.eq_design_data)
  *(.hw_eq_data)
  *(.iic_data)
  *(.mic_cap_data)
- .mic_cap_data  0x0000460c        0x2 cpu\br23\tools\sdk.elf.o
+ .mic_cap_data  0x00004be0        0x2 cpu\br23\tools\sdk.elf.o
  *(.sbc_hwaccel_data)
- *fill*         0x0000460e        0x2 
+ *fill*         0x00004be2        0x2 
  .sbc_hwaccel_data
-                0x00004610       0x58 cpu\br23\tools\sdk.elf.o
+                0x00004be4       0x58 cpu\br23\tools\sdk.elf.o
  *(.resample_fastcal_data)
  *(.aac_data)
  *(.alac_data)
-                0x00004668                . = ALIGN (0x4)
+                0x00004c3c                . = ALIGN (0x4)
  *(.dec2tws_mem)
-                0x00004668                . = ALIGN (0x4)
+                0x00004c3c                . = ALIGN (0x4)
  *(.midi_mem)
  *(.midi_ctrl_mem)
  *(.lfwordana_data)
  *(.pitchshifter_data)
-                0x00004668                media_data_end = .
-                0x00004668                . = ALIGN (0x4)
-                0x00004668                update_data_start = .
-                0x00004668                update_data_end = .
-                0x00004668                driver_data_start = .
-                0x00004668                CLOCK_DATA_START = .
+                0x00004c3c                media_data_end = .
+                0x00004c3c                . = ALIGN (0x4)
+                0x00004c3c                update_data_start = .
+                0x00004c3c                update_data_end = .
+                0x00004c3c                driver_data_start = .
+                0x00004c3c                CLOCK_DATA_START = .
  *(.clock_data)
- .clock_data    0x00004668       0x90 cpu\br23\tools\sdk.elf.o
-                0x00000090                CLOCK_DATA_SIZE = ABSOLUTE ((. - CLOCK_DATA_START))
+ .clock_data    0x00004c3c       0xa0 cpu\br23\tools\sdk.elf.o
+                0x000000a0                CLOCK_DATA_SIZE = ABSOLUTE ((. - CLOCK_DATA_START))
  *(.debug_data)
  *(.power_data)
  *(.uart_data)
- .uart_data     0x000046f8       0x18 cpu\br23\tools\sdk.elf.o
-                0x00004710                driver_data_end = .
+ .uart_data     0x00004cdc       0x18 cpu\br23\tools\sdk.elf.o
+                0x00004cf4                driver_data_end = .
 
-.irq_stack      0x00004720      0x848
+.irq_stack      0x00004d00      0x848
  *(.stack_magic)
- .stack_magic   0x00004720       0x10 cpu\br23\tools\sdk.elf.o
-                0x00004720                stack_magic
-                0x00004730                _cpu0_sstack_begin = .
+ .stack_magic   0x00004d00       0x10 cpu\br23\tools\sdk.elf.o
+                0x00004d00                stack_magic
+                0x00004d10                _cpu0_sstack_begin = .
                 [!provide]                PROVIDE (cpu0_sstack_begin, .)
  *(.stack)
- .stack         0x00004730      0x800 include_lib/liba/br23/cpu.a(startup.S.o)
-                0x00004f30                _stack
-                0x00004f30                _cpu0_sstack_end = .
+ .stack         0x00004d10      0x800 include_lib/liba/br23/cpu.a(startup.S.o)
+                0x00005510                _stack
+                0x00005510                _cpu0_sstack_end = .
                 [!provide]                PROVIDE (cpu0_sstack_end, .)
-                0x00004f30                _stack_end = .
+                0x00005510                _stack_end = .
  *(.stack_magic0)
- .stack_magic0  0x00004f30       0x10 cpu\br23\tools\sdk.elf.o
-                0x00004f30                stack_magic0
-                0x00004f40                . = ALIGN (0x4)
+ .stack_magic0  0x00005510       0x10 cpu\br23\tools\sdk.elf.o
+                0x00005510                stack_magic0
+                0x00005520                . = ALIGN (0x4)
  *(.boot_info)
- .boot_info     0x00004f40       0x28 cpu\br23\tools\sdk.elf.o
+ .boot_info     0x00005520       0x28 cpu\br23\tools\sdk.elf.o
 
-.bss            0x00004f80     0xebe4
+.bss            0x00005560     0xec64
  *(.usb_h_dma)
  *(.usb_ep0)
  *(.dec_mix_buff)
- .dec_mix_buff  0x00004f80      0x200 cpu\br23\tools\sdk.elf.o
+ .dec_mix_buff  0x00005560      0x200 cpu\br23\tools\sdk.elf.o
  *(.sd0_var)
  *(.sd1_var)
  *(.dac_buff)
- .dac_buff      0x00005180     0x3000 cpu\br23\tools\sdk.elf.o
+ .dac_buff      0x00005760     0x3000 cpu\br23\tools\sdk.elf.o
  *(.bss)
- .bss           0x00008180     0x5204 cpu\br23\tools\sdk.elf.o
+ .bss           0x00008760     0x5280 cpu\br23\tools\sdk.elf.o
  *(COMMON)
  *(.cvsd_bss)
- .cvsd_bss      0x0000d384        0x8 cpu\br23\tools\sdk.elf.o
+ .cvsd_bss      0x0000d9e0        0x8 cpu\br23\tools\sdk.elf.o
  *(.volatile_ram)
-                0x0000d38c                btctler_bss_start = .
-                0x0000d38c                BTCTLER_CONTROLLER_BSS_START = .
+                0x0000d9e8                btctler_bss_start = .
+                0x0000d9e8                BTCTLER_CONTROLLER_BSS_START = .
  *(.bd_base)
- .bd_base       0x0000d38c     0x1064 cpu\br23\tools\sdk.elf.o
-                0x0000d38c                bd_base
+ .bd_base       0x0000d9e8     0x1064 cpu\br23\tools\sdk.elf.o
+                0x0000d9e8                bd_base
  *(.bredr_rxtx_bulk)
-                0x0000e3f0                acl_tx_pool = .
+                0x0000ea4c                acl_tx_pool = .
  *(.bredr_tx_bulk)
-                0x0000eff0                acl_tx_pool_end = (acl_tx_pool + 0xc00)
-                0x0000eff0                . = acl_tx_pool_end
- *fill*         0x0000e3f0      0xc00 
-                0x0000eff0                acl_rx_pool = .
+                0x0000f64c                acl_tx_pool_end = (acl_tx_pool + 0xc00)
+                0x0000f64c                . = acl_tx_pool_end
+ *fill*         0x0000ea4c      0xc00 
+                0x0000f64c                acl_rx_pool = .
  *(.bredr_rx_bulk)
-                0x000117f0                acl_rx_pool_end = (acl_rx_pool + 0x2800)
-                0x000117f0                . = acl_rx_pool_end
- *fill*         0x0000eff0     0x2800 
-                0x000117f0                tws_bulk_pool = .
-                0x000117f0                tws_bulk_pool_end = tws_bulk_pool
-                0x000117f0                . = tws_bulk_pool_end
+                0x00011e4c                acl_rx_pool_end = (acl_rx_pool + 0x2800)
+                0x00011e4c                . = acl_rx_pool_end
+ *fill*         0x0000f64c     0x2800 
+                0x00011e4c                tws_bulk_pool = .
+                0x00011e4c                tws_bulk_pool_end = tws_bulk_pool
+                0x00011e4c                . = tws_bulk_pool_end
  *(.bt_rf_bss)
- .bt_rf_bss     0x000117f0       0x1d cpu\br23\tools\sdk.elf.o
+ .bt_rf_bss     0x00011e4c       0x1d cpu\br23\tools\sdk.elf.o
  *(.hci_controller_bss)
- *fill*         0x0001180d        0x3 
+ *fill*         0x00011e69        0x3 
  .hci_controller_bss
-                0x00011810       0x3c cpu\br23\tools\sdk.elf.o
+                0x00011e6c       0x3c cpu\br23\tools\sdk.elf.o
  *(.hci_interface_bss)
  *(.device_manager_bss)
  *(.vendor_manager_bss)
                 0x000044c0                BTCTLER_CONTROLLER_BSS_SIZE = ABSOLUTE ((. - BTCTLER_CONTROLLER_BSS_START))
-                0x0001184c                BTCTLER_LE_CONTROLLER_BSS_START = .
+                0x00011ea8                BTCTLER_LE_CONTROLLER_BSS_START = .
  *(.ble_hci_bss)
- .ble_hci_bss   0x0001184c       0x80 cpu\br23\tools\sdk.elf.o
+ .ble_hci_bss   0x00011ea8       0x80 cpu\br23\tools\sdk.elf.o
  *(.ble_ll_bss)
- .ble_ll_bss    0x000118cc      0x283 cpu\br23\tools\sdk.elf.o
+ .ble_ll_bss    0x00011f28      0x283 cpu\br23\tools\sdk.elf.o
  *(.ble_rf_bss)
- *fill*         0x00011b4f        0x1 
- .ble_rf_bss    0x00011b50        0x8 cpu\br23\tools\sdk.elf.o
+ *fill*         0x000121ab        0x1 
+ .ble_rf_bss    0x000121ac        0x8 cpu\br23\tools\sdk.elf.o
                 0x0000030c                BTCTLER_LE_CONTROLLER_BSS_SIZE = ABSOLUTE ((. - BTCTLER_LE_CONTROLLER_BSS_START))
-                0x00011b58                BTCTLER_CL_BSS_START = .
+                0x000121b4                BTCTLER_CL_BSS_START = .
  *(.classic_rf_bss)
  .classic_rf_bss
-                0x00011b58       0xb8 cpu\br23\tools\sdk.elf.o
+                0x000121b4       0xb8 cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_bss)
  .classic_lmp_bss
-                0x00011c10      0x1ec cpu\br23\tools\sdk.elf.o
+                0x0001226c      0x1ec cpu\br23\tools\sdk.elf.o
  *(.classic_lmp_auth_bss)
  *(.classic_lmp_bigint_bss)
  *(.classic_lmp_crypt_bss)
@@ -5274,40 +5276,40 @@ LOAD include_lib/liba/br23/font.a
  *(.classic_bb_bss)
  *(.classic_hci_bss)
                 0x000002a4                BTCTLER_CL_BSS_SIZE = ABSOLUTE ((. - BTCTLER_CL_BSS_START))
-                0x00011dfc                btctler_bss_end = .
-                0x00011dfc                btstack_bss_start = .
+                0x00012458                btctler_bss_end = .
+                0x00012458                btstack_bss_start = .
  *(.bt_stack_bss)
- .bt_stack_bss  0x00011dfc     0x134e cpu\br23\tools\sdk.elf.o
+ .bt_stack_bss  0x00012458     0x134e cpu\br23\tools\sdk.elf.o
  *(.ble_db_bss)
- *fill*         0x0001314a        0x2 
- .ble_db_bss    0x0001314c       0x20 cpu\br23\tools\sdk.elf.o
+ *fill*         0x000137a6        0x2 
+ .ble_db_bss    0x000137a8       0x20 cpu\br23\tools\sdk.elf.o
  *(.ble_sm_bss)
  *(.ble_att_bss)
- .ble_att_bss   0x0001316c       0x40 cpu\br23\tools\sdk.elf.o
+ .ble_att_bss   0x000137c8       0x40 cpu\br23\tools\sdk.elf.o
  *(.ble_gatt_bss)
  *(.btstack_pool)
-                0x000131ac                BTSTACK_LE_HOST_MESH_BSS_START = .
+                0x00013808                BTSTACK_LE_HOST_MESH_BSS_START = .
  *(.ble_mesh_bss)
  *(.ble_mesh_tinycrypt_bss)
                 0x00000000                BTSTACK_LE_HOST_MESH_BSS_SIZE = ABSOLUTE ((. - BTSTACK_LE_HOST_MESH_BSS_START))
-                0x000131ac                btstack_bss_end = .
-                0x000131ac                system_bss_start = .
-                0x000131ac                . = ALIGN (0x4)
+                0x00013808                btstack_bss_end = .
+                0x00013808                system_bss_start = .
+                0x00013808                . = ALIGN (0x4)
  *(.os_bss)
- .os_bss        0x000131ac      0x12c cpu\br23\tools\sdk.elf.o
+ .os_bss        0x00013808      0x12c cpu\br23\tools\sdk.elf.o
  *(.mem_heap)
  *(.memp_memory_x)
  *(.mem_bss)
- .mem_bss       0x000132d8      0x1bc cpu\br23\tools\sdk.elf.o
+ .mem_bss       0x00013934      0x1bc cpu\br23\tools\sdk.elf.o
  *(.os_port_bss)
- .os_port_bss   0x00013494       0x15 cpu\br23\tools\sdk.elf.o
-                0x00013494                uxCriticalNesting
+ .os_port_bss   0x00013af0       0x15 cpu\br23\tools\sdk.elf.o
+                0x00013af0                uxCriticalNesting
  *(.uECC_bss)
  *(.ECDH_sample_bss)
-                0x000134a9                system_bss_end = .
-                0x000134a9                media_bss_start = .
-                0x000134ac                . = ALIGN (0x4)
- *fill*         0x000134a9        0x3 
+                0x00013b05                system_bss_end = .
+                0x00013b05                media_bss_start = .
+                0x00013b08                . = ALIGN (0x4)
+ *fill*         0x00013b05        0x3 
  *(.jlsp_bss)
  *(.aec_bss)
  *(.res_bss)
@@ -5414,67 +5416,67 @@ LOAD include_lib/liba/br23/font.a
  *(.audio_src_bss)
  *(.audio_src_base_bss)
  .audio_src_base_bss
-                0x000134ac       0x50 cpu\br23\tools\sdk.elf.o
+                0x00013b08       0x50 cpu\br23\tools\sdk.elf.o
  *(.effectrs_sync_bss)
  *(.eq_design_bss)
  *(.hw_eq_bss)
  *(.iic_bss)
  *(.mic_cap_bss)
- .mic_cap_bss   0x000134fc        0x8 cpu\br23\tools\sdk.elf.o
+ .mic_cap_bss   0x00013b58        0x8 cpu\br23\tools\sdk.elf.o
  *(.sbc_hwaccel_bss)
  .sbc_hwaccel_bss
-                0x00013504       0x54 cpu\br23\tools\sdk.elf.o
+                0x00013b60       0x54 cpu\br23\tools\sdk.elf.o
  *(.resample_fastcal_bss)
  *(.lfwordana_bss)
-                0x00013558                media_bss_end = .
-                0x00013560                . = (((. + 0x1f) / 0x20) * 0x20)
- *fill*         0x00013558        0x8 
-                0x00013560                . = ALIGN (0x4)
-                0x00013560                NVRAM_DATA_START = .
+                0x00013bb4                media_bss_end = .
+                0x00013bc0                . = (((. + 0x1f) / 0x20) * 0x20)
+ *fill*         0x00013bb4        0xc 
+                0x00013bc0                . = ALIGN (0x4)
+                0x00013bc0                NVRAM_DATA_START = .
  *(.non_volatile_ram)
  .non_volatile_ram
-                0x00013560      0x180 cpu\br23\tools\sdk.elf.o
+                0x00013bc0      0x180 cpu\br23\tools\sdk.elf.o
                 0x00000180                NVRAM_DATA_SIZE = ABSOLUTE ((. - NVRAM_DATA_START))
-                0x000136e0                . = ALIGN (0x4)
-                0x000136e0                NVRAM_END = .
-                0x000136e0                _nv_pre_begin = .
+                0x00013d40                . = ALIGN (0x4)
+                0x00013d40                NVRAM_END = .
+                0x00013d40                _nv_pre_begin = .
  *(.src_filt)
  *(.src_dma)
-                0x000136e0                . = ALIGN (0x4)
-                0x000136e0                update_bss_start = .
+                0x00013d40                . = ALIGN (0x4)
+                0x00013d40                update_bss_start = .
  *(.update_bss)
- .update_bss    0x000136e0      0x204 cpu\br23\tools\sdk.elf.o
-                0x000138e4                update_bss_end = .
-                0x000138e4                driver_bss_start = .
-                0x000138e4                CLOCK_BSS_START = .
+ .update_bss    0x00013d40      0x204 cpu\br23\tools\sdk.elf.o
+                0x00013f44                update_bss_end = .
+                0x00013f44                driver_bss_start = .
+                0x00013f44                CLOCK_BSS_START = .
  *(.clock_bss)
- .clock_bss     0x000138e4        0x4 cpu\br23\tools\sdk.elf.o
+ .clock_bss     0x00013f44        0x4 cpu\br23\tools\sdk.elf.o
                 0x00000004                CLOCK_BSS_SIZE = ABSOLUTE ((. - CLOCK_BSS_START))
  *(.debug_bss)
  *(.power_bss)
  *(.uart_bss)
- .uart_bss      0x000138e8      0x27c cpu\br23\tools\sdk.elf.o
+ .uart_bss      0x00013f48      0x27c cpu\br23\tools\sdk.elf.o
  *(.sd_var)
-                0x00013b64                driver_bss_end = .
-                0x00013b64                _cpu_store_end = .
-                0x00013b64                _prp_store_begin = .
+                0x000141c4                driver_bss_end = .
+                0x000141c4                _cpu_store_end = .
+                0x000141c4                _prp_store_begin = .
 
-.prp_bss        0x00013b80        0x0
-                0x00013b80                . = (((. + 0x1f) / 0x20) * 0x20)
-                0x00013b80                _prp_store_end = .
-                0x00013b80                overlay_begin = .
+.prp_bss        0x000141e0        0x0
+                0x000141e0                . = (((. + 0x1f) / 0x20) * 0x20)
+                0x000141e0                _prp_store_end = .
+                0x000141e0                overlay_begin = .
 
-.overlay_aec    0x00013b64        0x4 load address 0x00200000
-                0x00013b64        0x4 LONG 0xffffffff
-                0x00013b68                o_aec_end = .
+.overlay_aec    0x000141c4        0x4 load address 0x00200000
+                0x000141c4        0x4 LONG 0xffffffff
+                0x000141c8                o_aec_end = .
  *(.aec_mem)
  *(.msbc_enc)
                 [!provide]                PROVIDE (__load_start_overlay_aec, LOADADDR (.overlay_aec))
                 [!provide]                PROVIDE (__load_stop_overlay_aec, (LOADADDR (.overlay_aec) + SIZEOF (.overlay_aec)))
 
-.overlay_mp3    0x00013b64        0x4 load address 0x00200004
-                0x00013b64        0x4 LONG 0xffffffff
-                0x00013b68                o_mp3_end = .
+.overlay_mp3    0x000141c4        0x4 load address 0x00200004
+                0x000141c4        0x4 LONG 0xffffffff
+                0x000141c8                o_mp3_end = .
  *(.mp3_mem)
  *(.mp3_ctrl_mem)
  *(.mp3pick_mem)
@@ -5482,9 +5484,9 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_mp3, LOADADDR (.overlay_mp3))
                 [!provide]                PROVIDE (__load_stop_overlay_mp3, (LOADADDR (.overlay_mp3) + SIZEOF (.overlay_mp3)))
 
-.overlay_wma    0x00013b64        0x4 load address 0x00200008
-                0x00013b64        0x4 LONG 0xffffffff
-                0x00013b68                o_wma_end = .
+.overlay_wma    0x000141c4        0x4 load address 0x00200008
+                0x000141c4        0x4 LONG 0xffffffff
+                0x000141c8                o_wma_end = .
  *(.wma_mem)
  *(.wma_ctrl_mem)
  *(.wmapick_mem)
@@ -5492,8 +5494,8 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_wma, LOADADDR (.overlay_wma))
                 [!provide]                PROVIDE (__load_stop_overlay_wma, (LOADADDR (.overlay_wma) + SIZEOF (.overlay_wma)))
 
-.overlay_wav    0x00013b64        0x4 load address 0x0020000c
-                0x00013b64        0x4 LONG 0xffffffff
+.overlay_wav    0x000141c4        0x4 load address 0x0020000c
+                0x000141c4        0x4 LONG 0xffffffff
  *(.wav_bss)
  *(.wav_dec_bss)
  *(.wav_mem)
@@ -5501,7 +5503,7 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_wav, LOADADDR (.overlay_wav))
                 [!provide]                PROVIDE (__load_stop_overlay_wav, (LOADADDR (.overlay_wav) + SIZEOF (.overlay_wav)))
 
-.overlay_ape    0x00013b64        0x4 load address 0x00200010
+.overlay_ape    0x000141c4        0x4 load address 0x00200010
  *(.ape_mem)
  *(.ape_ctrl_mem)
  *(.ape_dec_sparse_code)
@@ -5510,7 +5512,7 @@ LOAD include_lib/liba/br23/font.a
  *(.ape_dec_const)
  *(.ape_dec_data)
  *(.ape_dec_bss)
-                0x00013b64        0x4 LONG 0xffffffff
+                0x000141c4        0x4 LONG 0xffffffff
  *(.ape_bss)
  *(.ape_data)
  *(.ape_const)
@@ -5518,8 +5520,8 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_ape, LOADADDR (.overlay_ape))
                 [!provide]                PROVIDE (__load_stop_overlay_ape, (LOADADDR (.overlay_ape) + SIZEOF (.overlay_ape)))
 
-.overlay_flac   0x00013b64        0x4 load address 0x00200014
-                0x00013b64        0x4 LONG 0xffffffff
+.overlay_flac   0x000141c4        0x4 load address 0x00200014
+                0x000141c4        0x4 LONG 0xffffffff
  *(.flac_mem)
  *(.flac_ctrl_mem)
  *(.flac_dec_bss)
@@ -5527,7 +5529,7 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_flac, LOADADDR (.overlay_flac))
                 [!provide]                PROVIDE (__load_stop_overlay_flac, (LOADADDR (.overlay_flac) + SIZEOF (.overlay_flac)))
 
-.overlay_m4a    0x00013b64        0x4 load address 0x00200018
+.overlay_m4a    0x000141c4        0x4 load address 0x00200018
  *(.m4a_dec_code)
  *(.m4a_dec_ff_const)
  *(.m4a_dec_const)
@@ -5537,7 +5539,7 @@ LOAD include_lib/liba/br23/font.a
  *(.m4a_code)
  *(.m4apick_mem)
  *(.m4apick_ctrl_mem)
-                0x00013b64        0x4 LONG 0xffffffff
+                0x000141c4        0x4 LONG 0xffffffff
  *(.m4a_mem)
  *(.m4a_ctrl_mem)
  *(.m4a_dec_bss)
@@ -5549,25 +5551,25 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_m4a, LOADADDR (.overlay_m4a))
                 [!provide]                PROVIDE (__load_stop_overlay_m4a, (LOADADDR (.overlay_m4a) + SIZEOF (.overlay_m4a)))
 
-.overlay_amr    0x00013b64        0x4 load address 0x0020001c
+.overlay_amr    0x000141c4        0x4 load address 0x0020001c
  *(.amr_dec_sparse_code)
  *(.amr_dec_sparse_const)
  *(.amr_dec_code)
  *(.amr_dec_data)
-                0x00013b64        0x4 LONG 0xffffffff
+                0x000141c4        0x4 LONG 0xffffffff
  *(.amr_mem)
  *(.amr_ctrl_mem)
  *(.amr_dec_bss)
                 [!provide]                PROVIDE (__load_start_overlay_amr, LOADADDR (.overlay_amr))
                 [!provide]                PROVIDE (__load_stop_overlay_amr, (LOADADDR (.overlay_amr) + SIZEOF (.overlay_amr)))
 
-.overlay_dts    0x00013b64        0x4 load address 0x00200020
+.overlay_dts    0x000141c4        0x4 load address 0x00200020
  *(.dts_dec_code)
  *(.dts_dec_data)
  *(.dts_data)
  *(.dts_const)
  *(.dts_code)
-                0x00013b64        0x4 LONG 0xffffffff
+                0x000141c4        0x4 LONG 0xffffffff
  *(.dts_mem)
  *(.dts_ctrl_mem)
  *(.dts_dec_bss)
@@ -5575,15 +5577,15 @@ LOAD include_lib/liba/br23/font.a
                 [!provide]                PROVIDE (__load_start_overlay_dts, LOADADDR (.overlay_dts))
                 [!provide]                PROVIDE (__load_stop_overlay_dts, (LOADADDR (.overlay_dts) + SIZEOF (.overlay_dts)))
 
-.overlay_fm     0x00013b64        0x4 load address 0x00200024
-                0x00013b64        0x4 LONG 0xffffffff
-                0x00013b68                o_fm_end = .
+.overlay_fm     0x000141c4        0x4 load address 0x00200024
+                0x000141c4        0x4 LONG 0xffffffff
+                0x000141c8                o_fm_end = .
  *(.fm_mem)
  *(.linein_pcm_mem)
                 [!provide]                PROVIDE (__load_start_overlay_fm, LOADADDR (.overlay_fm))
                 [!provide]                PROVIDE (__load_stop_overlay_fm, (LOADADDR (.overlay_fm) + SIZEOF (.overlay_fm)))
 
-.overlay_pc     0x00013b64        0x0 load address 0x00200028
+.overlay_pc     0x000141c4        0x0 load address 0x00200028
  *(.usb_audio_play_dma)
  *(.usb_audio_rec_dma)
  *(.uac_rx)
@@ -5597,9 +5599,9 @@ LOAD include_lib/liba/br23/font.a
  *(.cdc_var)
                 [!provide]                PROVIDE (__load_start_overlay_pc, LOADADDR (.overlay_pc))
                 [!provide]                PROVIDE (__load_stop_overlay_pc, (LOADADDR (.overlay_pc) + SIZEOF (.overlay_pc)))
-                0x00013b68                overlay_end = .
+                0x000141c8                overlay_end = .
                 0x00000001                ASSERT ((overlay_end <= (overlay_begin + 0x10000)), overlay overflow 64k!)
-                0x00013b68                RAM_USED = .
+                0x000141c8                RAM_USED = .
                 0x0002c000                . = ORIGIN (ram1)
 
 .mmu_tlb        0x0002c000     0x1200
@@ -5609,60 +5611,60 @@ LOAD include_lib/liba/br23/font.a
 
 .bss1           0x0002d200        0x0
                 0x0002d200                RAM1_USED = .
-                0x00001292                UPDATE_CODE_TOTAL_SIZE = (update_code_end - update_code_start)
-                0x00000328                DRIVER_RAM_TOTAL = ((driver_data_end - driver_data_start) + (driver_bss_end - driver_bss_start))
-                0x00001360                DRIVER_CODE_TOTAL = (driver_code_end - driver_code_start)
+                0x00001820                UPDATE_CODE_TOTAL_SIZE = (update_code_end - update_code_start)
+                0x00000338                DRIVER_RAM_TOTAL = ((driver_data_end - driver_data_start) + (driver_bss_end - driver_bss_start))
+                0x00001626                DRIVER_CODE_TOTAL = (driver_code_end - driver_code_start)
                 0x01e00100                text_begin = ADDR (.text)
-                0x0007b4ac                text_size = SIZEOF (.text)
-                0x01e7b5ac                text_end = (ADDR (.text) + SIZEOF (.text))
-                0x00004f80                bss_begin = ADDR (.bss)
-                0x0000ebe4                bss_size = SIZEOF (.bss)
+                0x000974a4                text_size = SIZEOF (.text)
+                0x01e975a4                text_end = (ADDR (.text) + SIZEOF (.text))
+                0x00005560                bss_begin = ADDR (.bss)
+                0x0000ec64                bss_size = SIZEOF (.bss)
                 0x0002d200                bss1_begin = ADDR (.bss1)
                 0x00000000                bss1_size = SIZEOF (.bss1)
                 0x00000000                data_addr = ADDR (.data)
-                0x01e7b5ac                data_begin = (text_begin + text_size)
-                0x00004710                data_size = SIZEOF (.data)
+                0x01e975a4                data_begin = (text_begin + text_size)
+                0x00004cf4                data_size = SIZEOF (.data)
                 0x00800000                psram_vaddr = ADDR (.psram_text)
-                0x01e7fcbc                psram_laddr = ((text_begin + text_size) + data_size)
+                0x01e9c298                psram_laddr = ((text_begin + text_size) + data_size)
                 0x00000000                psram_text_size = SIZEOF (.psram_text)
-                0x01e7fcbc                bank_code_load_addr = (data_begin + data_size)
-                0x00013b64                aec_addr = ADDR (.overlay_aec)
-                0x01e7fcbc                aec_begin = ((text_begin + text_size) + data_size)
+                0x01e9c298                bank_code_load_addr = (data_begin + data_size)
+                0x000141c4                aec_addr = ADDR (.overlay_aec)
+                0x01e9c298                aec_begin = ((text_begin + text_size) + data_size)
                 0x00000004                aec_size = (o_aec_end - aec_addr)
-                0x00013b64                wav_addr = ADDR (.overlay_wav)
-                0x01e7fcc0                wav_begin = (aec_begin + aec_size)
+                0x000141c4                wav_addr = ADDR (.overlay_wav)
+                0x01e9c29c                wav_begin = (aec_begin + aec_size)
                 0x00000004                wav_size = SIZEOF (.overlay_wav)
-                0x00013b64                ape_addr = ADDR (.overlay_ape)
-                0x01e7fcc4                ape_begin = (wav_begin + wav_size)
+                0x000141c4                ape_addr = ADDR (.overlay_ape)
+                0x01e9c2a0                ape_begin = (wav_begin + wav_size)
                 0x00000004                ape_size = SIZEOF (.overlay_ape)
-                0x00013b64                flac_addr = ADDR (.overlay_flac)
-                0x01e7fcc8                flac_begin = (ape_begin + ape_size)
+                0x000141c4                flac_addr = ADDR (.overlay_flac)
+                0x01e9c2a4                flac_begin = (ape_begin + ape_size)
                 0x00000004                flac_size = SIZEOF (.overlay_flac)
-                0x00013b64                m4a_addr = ADDR (.overlay_m4a)
-                0x01e7fccc                m4a_begin = (flac_begin + flac_size)
+                0x000141c4                m4a_addr = ADDR (.overlay_m4a)
+                0x01e9c2a8                m4a_begin = (flac_begin + flac_size)
                 0x00000004                m4a_size = SIZEOF (.overlay_m4a)
-                0x00013b64                amr_addr = ADDR (.overlay_amr)
-                0x01e7fcd0                amr_begin = (m4a_begin + m4a_size)
+                0x000141c4                amr_addr = ADDR (.overlay_amr)
+                0x01e9c2ac                amr_begin = (m4a_begin + m4a_size)
                 0x00000004                amr_size = SIZEOF (.overlay_amr)
-                0x00013b64                dts_addr = ADDR (.overlay_dts)
-                0x01e7fcd4                dts_begin = (amr_begin + amr_size)
+                0x000141c4                dts_addr = ADDR (.overlay_dts)
+                0x01e9c2b0                dts_begin = (amr_begin + amr_size)
                 0x00000004                dts_size = SIZEOF (.overlay_dts)
-                0x00013b64                fm_addr = ADDR (.overlay_fm)
-                0x01e7fcd8                fm_begin = (dts_begin + dts_size)
+                0x000141c4                fm_addr = ADDR (.overlay_fm)
+                0x01e9c2b4                fm_begin = (dts_begin + dts_size)
                 0x00000004                fm_size = (o_fm_end - fm_addr)
-                0x00013b68                _HEAP_BEGIN = RAM_USED
-                0x00013b68                PROVIDE (HEAP_BEGIN, RAM_USED)
+                0x000141c8                _HEAP_BEGIN = RAM_USED
+                0x000141c8                PROVIDE (HEAP_BEGIN, RAM_USED)
                 0x0002bf00                _HEAP_END = RAM_END
                 0x0002bf00                PROVIDE (HEAP_END, RAM_END)
-                0x00018398                _HEAP_SIZE = (HEAP_END - HEAP_BEGIN)
-                0x00018398                PROVIDE (HEAP_SIZE, (HEAP_END - HEAP_BEGIN))
+                0x00017d38                _HEAP_SIZE = (HEAP_END - HEAP_BEGIN)
+                0x00017d38                PROVIDE (HEAP_SIZE, (HEAP_END - HEAP_BEGIN))
                 0x0002d200                _HEAP1_BEGIN = RAM1_USED
                 0x0002d200                PROVIDE (HEAP1_BEGIN, RAM1_USED)
                 0x0002ff80                _HEAP1_END = RAM1_END
                 0x0002ff80                PROVIDE (HEAP1_END, RAM1_END)
                 0x00002d80                _HEAP1_SIZE = (HEAP1_END - HEAP1_BEGIN)
                 0x00002d80                PROVIDE (HEAP1_SIZE, (HEAP1_END - HEAP1_BEGIN))
-                0x0001b118                _MALLOC_SIZE = (HEAP_SIZE + HEAP1_SIZE)
+                0x0001aab8                _MALLOC_SIZE = (HEAP_SIZE + HEAP1_SIZE)
                 [!provide]                PROVIDE (MALLOC_SIZE, (HEAP_SIZE + HEAP1_SIZE))
 LOAD C:\JL\pi32\pi32v2-lib\r3\libm.a
 LOAD C:\JL\pi32\pi32v2-lib\r3\libc.a
@@ -5670,66 +5672,66 @@ LOAD C:\JL\pi32\pi32v2-lib\r3\libm.a
 LOAD C:\JL\pi32\pi32v2-lib\r3\libcompiler-rt.a
 OUTPUT(cpu\br23\tools\sdk.elf elf32-pi32v2)
 
-.debug_str      0x00000000    0x6739f
- .debug_str     0x00000000    0x66745 cpu\br23\tools\sdk.elf.o
-                              0x6d0df (size before relaxing)
- .debug_str     0x00066745      0x354 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+.debug_str      0x00000000    0x67b03
+ .debug_str     0x00000000    0x66eb4 cpu\br23\tools\sdk.elf.o
+                              0x6d8ff (size before relaxing)
+ .debug_str     0x00066eb4      0x354 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
                                 0x457 (size before relaxing)
- .debug_str     0x00066a99      0x282 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_str     0x00067208      0x282 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
                                 0x62f (size before relaxing)
- .debug_str     0x00066d1b       0xaa include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_str     0x0006748a       0xaa include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
                                 0x42e (size before relaxing)
- .debug_str     0x00066dc5      0x253 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_str     0x00067534      0x253 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
                                 0x4a5 (size before relaxing)
- .debug_str     0x00067018       0xb6 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_str     0x00067787       0xb6 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
                                 0x458 (size before relaxing)
- .debug_str     0x000670ce      0x1ba include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_str     0x0006783d      0x1af include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
                                 0x332 (size before relaxing)
- .debug_str     0x00067288      0x117 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+ .debug_str     0x000679ec      0x117 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
                                 0x403 (size before relaxing)
 
-.debug_loc      0x00000000    0x50dfa
- .debug_loc     0x00000000    0x4f538 cpu\br23\tools\sdk.elf.o
- .debug_loc     0x0004f538      0x105 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
- .debug_loc     0x0004f63d      0x844 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
- .debug_loc     0x0004fe81      0x468 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
- .debug_loc     0x000502e9      0x162 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
- .debug_loc     0x0005044b      0x350 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
- .debug_loc     0x0005079b      0x101 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
- .debug_loc     0x0005089c      0x55e include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+.debug_loc      0x00000000    0x528f0
+ .debug_loc     0x00000000    0x5102e cpu\br23\tools\sdk.elf.o
+ .debug_loc     0x0005102e      0x105 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+ .debug_loc     0x00051133      0x844 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_loc     0x00051977      0x468 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_loc     0x00051ddf      0x162 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_loc     0x00051f41      0x350 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_loc     0x00052291      0x101 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_loc     0x00052392      0x55e include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
-.debug_abbrev   0x00000000     0x1c7c
- .debug_abbrev  0x00000000     0x10f1 cpu\br23\tools\sdk.elf.o
- .debug_abbrev  0x000010f1       0x26 include_lib/liba/br23/cpu.a(startup.S.o)
- .debug_abbrev  0x00001117      0x176 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
- .debug_abbrev  0x0000128d      0x1dc include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
- .debug_abbrev  0x00001469      0x17a include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
- .debug_abbrev  0x000015e3      0x17e include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
- .debug_abbrev  0x00001761      0x19e include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
- .debug_abbrev  0x000018ff      0x185 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
- .debug_abbrev  0x00001a84      0x1f8 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+.debug_abbrev   0x00000000     0x1cb6
+ .debug_abbrev  0x00000000     0x112b cpu\br23\tools\sdk.elf.o
+ .debug_abbrev  0x0000112b       0x26 include_lib/liba/br23/cpu.a(startup.S.o)
+ .debug_abbrev  0x00001151      0x176 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+ .debug_abbrev  0x000012c7      0x1dc include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_abbrev  0x000014a3      0x17a include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_abbrev  0x0000161d      0x17e include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_abbrev  0x0000179b      0x19e include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_abbrev  0x00001939      0x185 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_abbrev  0x00001abe      0x1f8 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
-.debug_info     0x00000000   0x124a41
- .debug_info    0x00000000   0x12125c cpu\br23\tools\sdk.elf.o
- .debug_info    0x0012125c      0x226 include_lib/liba/br23/cpu.a(startup.S.o)
- .debug_info    0x00121482      0x701 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
- .debug_info    0x00121b83      0xb7c include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
- .debug_info    0x001226ff      0x73c include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
- .debug_info    0x00122e3b      0x6b3 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
- .debug_info    0x001234ee      0x662 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
- .debug_info    0x00123b50      0x559 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
- .debug_info    0x001240a9      0x998 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+.debug_info     0x00000000   0x126248
+ .debug_info    0x00000000   0x122a63 cpu\br23\tools\sdk.elf.o
+ .debug_info    0x00122a63      0x226 include_lib/liba/br23/cpu.a(startup.S.o)
+ .debug_info    0x00122c89      0x701 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+ .debug_info    0x0012338a      0xb7c include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_info    0x00123f06      0x73c include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_info    0x00124642      0x6b3 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_info    0x00124cf5      0x662 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_info    0x00125357      0x559 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_info    0x001258b0      0x998 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
-.debug_ranges   0x00000000     0x8d50
- .debug_ranges  0x00000000     0x8c00 cpu\br23\tools\sdk.elf.o
- .debug_ranges  0x00008c00       0x28 include_lib/liba/br23/cpu.a(startup.S.o)
- .debug_ranges  0x00008c28       0x28 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
- .debug_ranges  0x00008c50       0x18 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
- .debug_ranges  0x00008c68       0x18 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
- .debug_ranges  0x00008c80       0x18 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
- .debug_ranges  0x00008c98        0x0 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
- .debug_ranges  0x00008c98        0x0 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
- .debug_ranges  0x00008c98       0xb8 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+.debug_ranges   0x00000000     0x9cb0
+ .debug_ranges  0x00000000     0x9b60 cpu\br23\tools\sdk.elf.o
+ .debug_ranges  0x00009b60       0x28 include_lib/liba/br23/cpu.a(startup.S.o)
+ .debug_ranges  0x00009b88       0x28 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+ .debug_ranges  0x00009bb0       0x18 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_ranges  0x00009bc8       0x18 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_ranges  0x00009be0       0x18 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_ranges  0x00009bf8        0x0 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_ranges  0x00009bf8        0x0 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_ranges  0x00009bf8       0xb8 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
 .debug_macinfo  0x00000000        0x8
  .debug_macinfo
@@ -5750,64 +5752,64 @@ OUTPUT(cpu\br23\tools\sdk.elf elf32-pi32v2)
                 0x00000007        0x1 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
 .debug_pubnames
-                0x00000000    0x2fc77
+                0x00000000    0x3052e
  .debug_pubnames
-                0x00000000    0x2f668 cpu\br23\tools\sdk.elf.o
+                0x00000000    0x2ff1f cpu\br23\tools\sdk.elf.o
  .debug_pubnames
-                0x0002f668       0xae include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+                0x0002ff1f       0xae include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
  .debug_pubnames
-                0x0002f716      0x21b include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+                0x0002ffcd      0x21b include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
  .debug_pubnames
-                0x0002f931       0x78 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+                0x000301e8       0x78 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
  .debug_pubnames
-                0x0002f9a9       0xb5 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+                0x00030260       0xb5 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
  .debug_pubnames
-                0x0002fa5e       0x97 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+                0x00030315       0x97 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
  .debug_pubnames
-                0x0002faf5       0x9e include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+                0x000303ac       0x9e include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
  .debug_pubnames
-                0x0002fb93       0xe4 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+                0x0003044a       0xe4 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
 .debug_pubtypes
-                0x00000000    0x1f3bd
+                0x00000000    0x1f46e
  .debug_pubtypes
-                0x00000000    0x1ecbe cpu\br23\tools\sdk.elf.o
+                0x00000000    0x1ed6f cpu\br23\tools\sdk.elf.o
  .debug_pubtypes
-                0x0001ecbe       0xfa include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+                0x0001ed6f       0xfa include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
  .debug_pubtypes
-                0x0001edb8       0xea include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+                0x0001ee69       0xea include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
  .debug_pubtypes
-                0x0001eea2       0xdd include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+                0x0001ef53       0xdd include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
  .debug_pubtypes
-                0x0001ef7f      0x11e include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+                0x0001f030      0x11e include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
  .debug_pubtypes
-                0x0001f09d       0xef include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+                0x0001f14e       0xef include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
  .debug_pubtypes
-                0x0001f18c      0x125 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+                0x0001f23d      0x125 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
  .debug_pubtypes
-                0x0001f2b1      0x10c include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+                0x0001f362      0x10c include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
-.debug_frame    0x00000000    0x16c00
- .debug_frame   0x00000000    0x16780 cpu\br23\tools\sdk.elf.o
- .debug_frame   0x00016780       0xe0 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
- .debug_frame   0x00016860      0x114 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
- .debug_frame   0x00016974       0x48 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
- .debug_frame   0x000169bc       0xb8 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
- .debug_frame   0x00016a74       0x64 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
- .debug_frame   0x00016ad8       0xa0 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
- .debug_frame   0x00016b78       0x88 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+.debug_frame    0x00000000    0x173f4
+ .debug_frame   0x00000000    0x16f74 cpu\br23\tools\sdk.elf.o
+ .debug_frame   0x00016f74       0xe0 include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+ .debug_frame   0x00017054      0x114 include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_frame   0x00017168       0x48 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_frame   0x000171b0       0xb8 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_frame   0x00017268       0x64 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_frame   0x000172cc       0xa0 include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_frame   0x0001736c       0x88 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
 
-.debug_line     0x00000000    0x864c0
- .debug_line    0x00000000    0x847c7 cpu\br23\tools\sdk.elf.o
- .debug_line    0x000847c7      0x139 include_lib/liba/br23/cpu.a(startup.S.o)
- .debug_line    0x00084900      0x31e include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
- .debug_line    0x00084c1e      0x7ff include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
- .debug_line    0x0008541d      0x324 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
- .debug_line    0x00085741      0x1c4 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
- .debug_line    0x00085905      0x4af include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
- .debug_line    0x00085db4      0x15b include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
- .debug_line    0x00085f0f      0x585 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
- .debug_line    0x00086494       0x2c include_lib/liba/br23/update.a(version.z.o)
+.debug_line     0x00000000    0x8bc7b
+ .debug_line    0x00000000    0x89f82 cpu\br23\tools\sdk.elf.o
+ .debug_line    0x00089f82      0x139 include_lib/liba/br23/cpu.a(startup.S.o)
+ .debug_line    0x0008a0bb      0x31e include_lib/liba/br23/lib_mp2_code.a(mp2code_main.o)
+ .debug_line    0x0008a3d9      0x7ff include_lib/liba/br23/lib_mp2_code.a(encodemp2.o)
+ .debug_line    0x0008abd8      0x324 include_lib/liba/br23/lib_mp2_code.a(mp2dsp.o)
+ .debug_line    0x0008aefc      0x1c4 include_lib/liba/br23/lib_adpcm_code.a(en_adpcm_main.o)
+ .debug_line    0x0008b0c0      0x4af include_lib/liba/br23/lib_adpcm_code.a(en_adpcm.o)
+ .debug_line    0x0008b56f      0x15b include_lib/liba/br23/lib_g726_code.a(test_encode_main.o)
+ .debug_line    0x0008b6ca      0x585 include_lib/liba/br23/lib_g726_code.a(g726_encode.o)
+ .debug_line    0x0008bc4f       0x2c include_lib/liba/br23/update.a(version.z.o)
 
 .debug_aranges  0x00000000       0x28
  .debug_aranges

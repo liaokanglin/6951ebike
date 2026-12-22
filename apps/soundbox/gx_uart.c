@@ -18,6 +18,17 @@ extern void hicar_reconnect_stop(void);
 #include "media/audio_eq.h"
 #include "asm/mcpwm.h"
 
+/* 串口整帧上限与普通命令的栈缓冲区大小不同，HiCar 直接读取事件里的完整帧。 */
+#define MAX_FRAME_SIZE 1536
+#define UART_CMD_DATA_CAPACITY 1024
+typedef enum {
+    UART_FRAME_INVALID,       /* 帧头或长度错误，测试模式也不能放行 */
+    UART_FRAME_BAD_CHECKSUM,  /* 帧头和总长度正确，校验和不匹配 */
+    UART_FRAME_VALID
+} uart_frame_status_t;
+static uart_frame_status_t validate_frame(u8 *frame, u16 length);
+int RFCOMM_IF_sendData_New(u8 *pstBtAddr, int sdHandle, char *pbData, u16 wDataLen);
+
 void uart_data_received(u8 *data, u16 data_len);
 void gx_uart_get_data(u8 *data, u16 data_len);
 void my_cmd_data_send(u8 cmd, u8 *data, u16 data_len);
@@ -464,82 +475,77 @@ void gx_hc_gpio_out_default_init()
 }
 #endif
 
-int gx_hc_gpio_init_check(u32 gpio_pin, u8 pin_mode)
+int gx_hc_gpio_init_check(u32 gpio_pin, u8 pin_mode)  // 检查指定GPIO是否已初始化为指定功能模式
 {
-    for (u8 i = 0; i < 20; i++)
+    for (u8 i = 0; i < 20; i++)  // 遍历GPIO管理数组，最多支持20个GPIO
     {
-        if (gx_hc_gpio[i].gpio_pin == gpio_pin && gx_hc_gpio[i].gpio_pin_mode == pin_mode)
+        if (gx_hc_gpio[i].gpio_pin == gpio_pin && gx_hc_gpio[i].gpio_pin_mode == pin_mode)  // 判断GPIO引脚编号和功能模式是否同时匹配
         {
-            return 0;
+            return 0;  // 匹配成功，表示该GPIO已登记为指定功能模式
         }
     }
 
-    return -1;
+    return -1;  // 匹配失败，表示该GPIO未登记或功能模式不匹配
 }
-
-int gx_set_gpio_function_init(u32 gpio_pin, u8 function)
+int gx_set_gpio_function_init(u32 gpio_pin, u8 function)  // 初始化指定GPIO引脚的功能
 {
-    if (function > 3)
+    if (function > 3)  // 判断GPIO功能类型是否超出支持范围
     {
         printf("不支持的function\r\n");
-        return -1;
+        return -1;     // 功能类型不合法，返回初始化失败
     }
 
-    switch (function)
+    switch (function)  // 根据功能类型配置GPIO
     {
-    case 0: // gpio_in
-        /* code */
-        gpio_set_die(gpio_pin, 1);
-        gpio_set_direction(gpio_pin, 1);
-        gpio_set_pull_up(gpio_pin, 0);
-        gpio_set_pull_down(gpio_pin, 0);
+    case 0: // gpio_in，普通GPIO输入模式
+        gpio_set_die(gpio_pin, 1);        // 使能数字输入功能
+        gpio_set_direction(gpio_pin, 1);  // 设置GPIO为输入方向
+        gpio_set_pull_up(gpio_pin, 0);    // 关闭内部上拉电阻
+        gpio_set_pull_down(gpio_pin, 0);  // 关闭内部下拉电阻
         break;
 
-    case 1: // gpio_out
-        /* code */
-        gpio_set_direction(gpio_pin, 0);
-        gpio_set_pull_up(gpio_pin, 0);
-        gpio_set_pull_down(gpio_pin, 0);
+    case 1: // gpio_out，普通GPIO输出模式
+        gpio_set_direction(gpio_pin, 0);  // 设置GPIO为输出方向
+        gpio_set_pull_up(gpio_pin, 0);    // 关闭内部上拉电阻
+        gpio_set_pull_down(gpio_pin, 0);  // 关闭内部下拉电阻
         break;
 
-    case 2: // gpio_pwm
-        /* code */
-
+    case 2: // gpio_pwm，PWM输出模式
+        /* code */                       // 预留PWM初始化功能，暂未实现
         break;
 
-    case 3: // gpio_adc
-        /* code */
-        gpio_set_die(gpio_pin, 0);
-        gpio_set_direction(gpio_pin, 1);
-        gpio_set_pull_up(gpio_pin, 0);
-        gpio_set_pull_down(gpio_pin, 0);
+    case 3: // gpio_adc，ADC模拟输入模式
+        gpio_set_die(gpio_pin, 0);        // 关闭数字输入功能，避免影响模拟信号采集
+        gpio_set_direction(gpio_pin, 1);  // 设置GPIO为输入方向
+        gpio_set_pull_up(gpio_pin, 0);    // 关闭内部上拉电阻
+        gpio_set_pull_down(gpio_pin, 0);  // 关闭内部下拉电阻
         break;
 
     default:
-        break;
+        break;                           // 默认分支，不执行任何操作
     }
 
-    for (u8 i = 0; i < 20; i++)
+    for (u8 i = 0; i < 20; i++)  // 遍历GPIO管理数组，最多管理20个GPIO
     {
-        if (gx_hc_gpio[i].gpio_pin == gpio_pin)
+        if (gx_hc_gpio[i].gpio_pin == gpio_pin)  // 判断当前GPIO是否已经登记
         {
-            gx_hc_gpio[i].gpio_pin_old_value = 2;
-            gx_hc_gpio[i].gpio_pin_mode = function;
-            printf("00 index : %d\r\n", i);
-            break;
+            gx_hc_gpio[i].gpio_pin_old_value = 2;      // 将历史电平设置为2，表示初始未知状态
+            gx_hc_gpio[i].gpio_pin_mode = function;    // 更新GPIO功能模式
+            printf("00 index : %d\r\n", i);            // 打印已登记GPIO的数组下标
+            break;                                    // 更新完成，退出循环
         }
 
-        if (gx_hc_gpio[i].gpio_pin == 0)
+        if (gx_hc_gpio[i].gpio_pin == 0)  // 判断当前位置是否为空闲位置
         {
-            gx_hc_gpio[i].gpio_pin_old_value = 2;
-            gx_hc_gpio[i].gpio_pin_mode = function;
-            gx_hc_gpio[i].gpio_pin = gpio_pin;
-            printf("11 index : %d\r\n", i);
-            break;
+            gx_hc_gpio[i].gpio_pin_old_value = 2;      // 初始化历史电平为未知状态
+            gx_hc_gpio[i].gpio_pin_mode = function;    // 保存GPIO功能模式
+            gx_hc_gpio[i].gpio_pin = gpio_pin;         // 保存GPIO引脚编号
+            printf("11 index : %d\r\n", i);            // 打印新登记GPIO的数组下标
+            break;                                    // 登记完成，退出循环
         }
     }
 
-    return 0;
+    return 0;  // 返回0，表示函数正常执行结束
 }
 
 #if 1
@@ -629,49 +635,94 @@ int gx_uart_ble_hid_handle(u8 cmd, u16 cmd_len, u8 *data, u16 data_len)
 
     return 0;
 }
+/*
+ * 海奇下发 0x0B 的布局为 8 字节帧头 + 1 字节通道号 + 手机数据 + 2 字节校验。
+ * 例如 1057 字节帧的数据区为 1047 字节，实际送入 RFCOMM 的数据为 1046 字节。
+ * 这里只核对数据区边界，至少需要通道号和 1 字节手机数据。
+ * 正常帧按命令字分发。校验失败时命令字可能已损坏，由测试分支单独核对模式和通道。
+ */
+static bool hicar_uart_payload_valid(const u8 *frame, u16 length)
+{
+    return frame && length >= 12 && length <= MAX_FRAME_SIZE &&
+           (frame[6] | (frame[7] << 8)) == length - 10;
+}
+
 static u8 clear_buf[512] = {0};
 u8 SET_RFCOMUUID_CONN = 0;
 int gx_uart_event_handler(struct notify_uart *nfuart)
 {
     printf("start parse\r\n");
     int ret = 0;
-    u8 cmd_data_tmp[1024];
+    u8 cmd_data_tmp[UART_CMD_DATA_CAPACITY];
     u8 answer_data[128], answer_addr[6];
     u16 answer_len = 0;
 
     // printf("buf_cnt [%d], cmd_len [%d]\r\n", nfuart->rx_buf_len, nfuart->cmd_len);
     // put_buf(nfuart->rx_buf, nfuart->rx_buf_len);
 
-    if (nfuart->cmd_len)
-    {
+    if (nfuart->cmd_len) {
         wdt_clear();
-        for (u16 i = 0; i < nfuart->cmd_len; i++)
-        {
-            cmd_data_tmp[i] = nfuart->rx_buf[8 + i]; // cmd赋值
+        /* 0x0B 不经过 1024 字节的临时数组，避免大帧越界，也不增加任务栈。 */
+        if (nfuart->cmd != MY_IAP_GET_DATA_NEW) {
+            if (nfuart->cmd_len > sizeof(cmd_data_tmp)) {
+                printf("[UART] command too large cmd=0x%02X len=%u\n", nfuart->cmd, nfuart->cmd_len);
+                goto release_uart_event;
+            }
+            memcpy(cmd_data_tmp, nfuart->rx_buf + 8, nfuart->cmd_len);
         }
     }
 
     switch (nfuart->cmd)
     {
 #if 1
-    case GX_SET_BT_PIN_FUNCTION:
-        printf(">>> --- GX_SET_BT_PIN_FUNCTION --- <<<\n");
-        ret = gx_set_gpio_function_init(cmd_data_tmp[0], cmd_data_tmp[1]);
+    case GX_SET_BT_PIN_FUNCTION:  // 0x30：设置GPIO功能
 
-        if(ret)
-        {
-            my_cmd_err_send(MY_CMD_OK, 0, 0);
-        }
+    printf(">>> --- GX_SET_BT_PIN_FUNCTION --- <<<\n");
+
+    printf("[GPIO INIT] pin=0x%02X, function=%d\r\n",
+           cmd_data_tmp[0], cmd_data_tmp[1]);
+
+    ret = gx_set_gpio_function_init(cmd_data_tmp[0],
+                                   cmd_data_tmp[1]);  // 初始化GPIO功能
+
+    printf("[GPIO INIT] ret=%d\r\n", ret);
+
+    if(!ret)  // 初始化函数返回成功
+    {
+        my_cmd_err_send(MY_CMD_OK, 0, 0);  // 发送成功ACK
+        printf("[GPIO INIT] SUCCESS\r\n");
+    }
+    else
+    {
+        printf("[GPIO INIT] FAIL\r\n");
+    }
     break;
 
-    case GX_SET_BT_GPO_POL:
-        ret = gx_hc_gpio_init_check(cmd_data_tmp[0], 1);
+    case GX_SET_BT_GPO_POL:  // 0x31：设置GPIO输出电平
+
+        printf(">>> --- GX_SET_BT_GPO_POL --- <<<\n");
+
+        printf("[GPIO WRITE] pin=0x%02X, level=%d\r\n",
+            cmd_data_tmp[0], cmd_data_tmp[1]);
+
+        ret = gx_hc_gpio_init_check(cmd_data_tmp[0], 1);  // 检查GPIO是否登记为输出模式
+
+        printf("[GPIO CHECK] ret=%d\r\n", ret);
+
         if(!ret)
         {
-            gpio_write(cmd_data_tmp[0], cmd_data_tmp[1]);
-        }else
+            gpio_write(cmd_data_tmp[0], cmd_data_tmp[1]);  // 设置GPIO输出电平
+
+            printf("[GPIO WRITE] pin=0x%02X, level=%d, read=%d\r\n",
+                cmd_data_tmp[0],
+                cmd_data_tmp[1],
+                gpio_read(cmd_data_tmp[0]));  // 打印GPIO读取值
+
+            my_cmd_err_send(MY_CMD_OK, 0, 0);  // 发送成功ACK，需确认协议是否要求
+        }
+        else
         {
-            printf("this gpio is not init or init err\r\n");
+            printf("[GPIO WRITE] this gpio is not init or init err\r\n");
         }
     break;
 
@@ -773,13 +824,45 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         printf("---------------------------------\r\n");
         printf("---------------------------------\r\n");
         break;
-    case MY_IAP_GET_DATA_NEW:
-        printf(">>> --- MY_IAP_hicar_GET_DATA NEW --- <<<\n");
-
-        /* 海奇下发的 0x0B 命令已经通过验帧。数据区首字节选择本地通道，其余字节才发给手机。 */
-        RFCOMM_IF_sendData_New(NULL, cmd_data_tmp[0], cmd_data_tmp+1,nfuart->cmd_len - 1);
+    case MY_IAP_GET_DATA_NEW: {
+        /* return_uart_notify() 已按整帧长度复制，事件处理结束才释放这块内存。 */
+        u8 *frame = nfuart->rx_buf;
+        u16 length = nfuart->rx_buf_len;
+        if (!hicar_uart_payload_valid(frame, length) || nfuart->cmd_len != length - 10) {
+            printf("[HiCar][UART] invalid event len=%u cmd_len=%u\n", length, nfuart->cmd_len);
+            break;
+        }
+        u8 local_id = frame[8];
+        u16 data_len = nfuart->cmd_len - 1;
+#if HICAR_UART_CHECKSUM_BYPASS
+        /* 事件中的 cmd 指定发送路径，frame[5] 保留收到的原始命令字。
+         * 排队期间可能切换模式或断开通道，透传前再确认一次。
+         */
+        uart_frame_status_t status = validate_frame(frame, length);
+        if (status == UART_FRAME_INVALID) {
+            break;
+        }
+        if (status == UART_FRAME_BAD_CHECKSUM && !hicar_rfcomm_is_connected(local_id)) {
+            printf("[HiCar][UART][BYPASS] drop offline ch=0x%02X\n", local_id);
+            break;
+        }
+#endif
+        /* 从偏移 9 开始发送，不包含通道号和 UART 帧尾。发送接口返回后统一释放事件。 */
+        ret = RFCOMM_IF_sendData_New(NULL, local_id, (char *)(frame + 9), data_len);
+#if HICAR_UART_CHECKSUM_BYPASS
+        if (status == UART_FRAME_BAD_CHECKSUM) {
+            printf("[HiCar][UART][BYPASS] send ch=0x%02X len=%u data=%u ret=%d raw_cmd=0x%02X\n",
+                   local_id, length, data_len, ret, frame[5]);
+        } else
+#endif
+        if (nfuart->cmd_len > UART_CMD_DATA_CAPACITY || ret) {
+            /* 仅记录大包和接口异常。ret 是本地发送结果，手机是否接受还要看下一条应答。 */
+            printf("[HiCar][UART] send ch=0x%02X len=%u data=%u ret=%d\n",
+                   local_id, length, data_len, ret);
+        }
         my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
+    }
 
     /* 关蓝牙前先撤销 FE35 延时启动和 FE36 补连，避免关机过程中又发起连接。 */
     case MY_TURN_OFF_BT:
@@ -1632,6 +1715,7 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         break;
     }
 
+release_uart_event:
     if (nfuart->rx_buf)
     {
         free(nfuart->rx_buf);
@@ -1647,7 +1731,6 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
  * 简化的队列帧解析器
  *****************************/
 
-#define MAX_FRAME_SIZE 1536//1024
 /* L&L_AI：串口异常诊断开关；只增加观测，不改变验帧或丢弃策略。 */
 #ifndef HICAR_UART_DIAG_DEBUG
 #define HICAR_UART_DIAG_DEBUG 1
@@ -1688,6 +1771,9 @@ void uart_queue_init(void)
     g_frame_expected = 0;
     g_in_frame = false;
     printf("UART queue initialized\n");
+#if HICAR_UART_CHECKSUM_BYPASS
+    printf("[HiCar][UART][BYPASS] TEST enabled, HiCar FE35/FE36 ignore bad checksum and raw cmd\n");
+#endif
 }
 
 // 队列操作
@@ -1817,24 +1903,55 @@ static void uart_diag_bad_frame(u8 *frame, u16 length, u16 qsize)
 #endif
 }
 
-/* 先检查帧头和总长度，再比较校验和。通过后由 process_frame() 单独核对数据区长度。 */
-static bool validate_frame(u8 *frame, u16 length)
+/* 帧头 8 字节、帧尾 2 字节。区分结构错误和校验和错误，防止误放行残帧。 */
+static uart_frame_status_t validate_frame(u8 *frame, u16 length)
 {
-    if (length < 8)
-        return false;
-    if (frame[0] != 0xAC || frame[1] != 0x69)
-        return false;
-
-    u16 declared_length = frame[2] | (frame[3] << 8);
-    if (declared_length != length)
-        return false;
+    if (length < 10 || length > MAX_FRAME_SIZE ||
+        frame[0] != 0xAC || frame[1] != 0x69 ||
+        (frame[2] | (frame[3] << 8)) != length) {
+        return UART_FRAME_INVALID;
+    }
 
     u16 calculated_sum = calculate_checksum(frame, length);
     /* 低字节在前，例如帧尾 F0 BD 表示 0xBDF0。 */
     u16 received_sum = frame[length - 2] | (frame[length - 1] << 8);
-
-    return calculated_sum == received_sum;
+    return calculated_sum == received_sum ? UART_FRAME_VALID : UART_FRAME_BAD_CHECKSUM;
 }
+
+#if HICAR_UART_CHECKSUM_BYPASS
+/*
+ * 仅在帧头及总长度正确、校验和错误时调用。即使 frame[5] 从 0x0B 变成 0x00，
+ * 也按数据区首字节选择通道。hicar_rfcomm_is_connected() 同时检查 HiCar 模式、
+ * 蓝牙连接及 FE35/FE36 的实际连接记录。不猜测通道，不改写手机数据。
+ */
+static bool hicar_uart_allow_bad_checksum(u8 *frame, u16 length)
+{
+    if (!hicar_uart_payload_valid(frame, length)) {
+        return false;
+    }
+    if (!hicar_rfcomm_is_connected(frame[8])) {
+        printf("[HiCar][UART][BYPASS] reject inactive ch=0x%02X\n", frame[8]);
+        return false;
+    }
+
+    /* 只检查疑似 JSON 的内容。FE35 也会传二进制，不能用字符串函数查找 0x00。
+     * 偏移从 0 开始，帧偏移 9 即手机数据的第 0 字节。仅提示，不修改原始数据。
+     */
+    printf("[HiCar][UART][BYPASS] accept ch=0x%02X len=%u raw_cmd=0x%02X calc=0x%04X recv=0x%04X\n",
+           frame[8], length, frame[5], calculate_checksum(frame, length),
+           frame[length - 2] | (frame[length - 1] << 8));
+    if (frame[9] == '{' || frame[length - 3] == '}') {
+        for (u16 i = 9; i < length - 2; i++) {
+            if (frame[i] < 0x20 || frame[i] > 0x7E) {
+                printf("[HiCar][UART][BYPASS] nonprint frame_off=%u data_off=%u byte=0x%02X\n",
+                       i, i - 9, frame[i]);
+                break;
+            }
+        }
+    }
+    return true;
+}
+#endif
 
 // 处理帧
 static void process_frame(u8 *frame, u16 length)
@@ -1852,6 +1969,11 @@ static void process_frame(u8 *frame, u16 length)
         return;
     }
 
+    /* 0x0B 按完整 UART 帧检查长度，不能套用普通命令的临时数组大小。 */
+    if (cmd == MY_IAP_GET_DATA_NEW && !hicar_uart_payload_valid(frame, length)) {
+        printf("[HiCar][UART] invalid data length=%u\n", cmd_len);
+        return;
+    }
     ret = gx_uart_ble_hid_handle(cmd, cmd_len, frame, length);
     if (!ret)
     {
@@ -1916,31 +2038,32 @@ static void process_queue(void)
                     queue_peek(i, &frame[i]);
                 }
 
-                // 验证帧
-                if (validate_frame(frame, frame_len))
-                {
-                    // 处理帧
+                uart_frame_status_t status = validate_frame(frame, frame_len);
+                if (status == UART_FRAME_VALID) {
+                    /* 校验正确的帧继续按原命令处理，包括 0x00 应答和其他控制指令。 */
                     process_frame(frame, frame_len);
-
-                    // 从队列中移除帧数据
-                    queue_remove(frame_len);
-
-                    // 继续处理队列中剩余的数据
-                    continue;
-                }
-                else
-                {
-                    /*
-                     * 当前候选帧不会交给 process_frame()，因此也不会转发给手机。
-                     * 这个分支只记录错误并重新找帧头，未发送协议中的校验错误应答 ACK_ERR_CHECKSUM。
-                     * 只跳过队首的 AC，再逐字节寻找下一个 AC 69。若长度字段已损坏，
-                     * 按声明长度整段跳过可能连下一帧也丢掉。日志中的 1 byte 指本次移动量。
-                     */
+                } else {
                     uart_diag_bad_frame(frame, frame_len, qsize);
+#if HICAR_UART_CHECKSUM_BYPASS
+                    if (status == UART_FRAME_BAD_CHECKSUM &&
+                        hicar_uart_allow_bad_checksum(frame, frame_len)) {
+                        /*
+                         * 只把事件类型指定为 HiCar 数据，串口原帧保持不变。
+                         * 跳过通用命令分发，防止损坏的命令字触发关机、断连或 HID 操作。
+                         * return_uart_notify() 会复制整帧，事件处理时只发送 frame[9] 到帧尾校验之前。
+                         */
+                        return_uart_notify(MY_IAP_GET_DATA_NEW, frame_len - 10, frame, frame_len);
+                        queue_remove(frame_len);
+                        continue;
+                    }
+#endif
+                    /* 无法确定数据边界或通道时，逐字节寻找下一帧。 */
                     printf("Frame validation failed, discarding 1 byte\n");
                     queue_remove(1);
                     continue;
                 }
+                queue_remove(frame_len);
+                continue;
             }
             else
             {

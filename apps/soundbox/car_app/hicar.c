@@ -1,9 +1,8 @@
 /*
- * HiCar 普通回连的调用顺序
- * 1. bt.c 在经典蓝牙连上后等 6 秒，再调用 hicar_auto_reconnect_start() 请求 FE35。
- * 2. wifi_cp_aa_interface.c 用连接回调上报实际通道号，用收发回调判断谁先发包。
- * 3. 海奇先发且手机回包时，给手机 1 秒建立 FE36。到期仍未连上才主动请求一次。
- * 4. 手机先发时沿用手机的建链流程。通道建立后，具体的认证报文由海奇和手机处理。
+ * HiCar 回连流程（海奇 0xFA 触发和蓝牙自动回连共用）。
+ * 1. 本机先建立 FE35。手机先发数据时由手机继续建链，避免两端同时补连。
+ * 2. 海奇先发时，优先等第二轮 FE35 请求和回复完成，再短暂等待手机建立 FE36。
+ * 3. 未识别出第二轮报文时保留超时兜底。FE36 服务查询失败时允许有限次重试。
  */
 #include "system/includes.h"
 #include "app_config.h"
@@ -53,10 +52,14 @@ static const u8 hicar_fe36_uuid_128[16] = HICAR_FE36_UUID_128; // 存储 128 位
 #define HICAR_LOG(...) ((void)0)
 #endif
 
-/* 从收到第一份 FE35 回包开始计时，单位为毫秒。设为 0 只关闭 FE36 补连。 */
+/* 从手机首次回复开始计算兜底时间。设为 0 可关闭主动补连，不影响 FE35。 */
 #ifndef HICAR_FE36_GRACE_MS
-#define HICAR_FE36_GRACE_MS 1000
+#define HICAR_FE36_GRACE_MS 2000
 #endif
+/* 手机第二次回复后稍等，留出远端服务注册和手机主动建链的时间。 */
+#define HICAR_FE36_AFTER_REPLY_MS 150
+#define HICAR_FE36_RETRY_MS       500
+#define HICAR_FE36_MAX_RETRIES    2   /* 不包括首次请求，最多共查询 3 次。 */
 
 extern void hicar_bt_reconnect_delay_cancel(void);
 extern u8 BT_CONNCTION_FLAG;
@@ -65,7 +68,8 @@ extern u8 phone_addr_temp1[6];
 static u8 hicar_remote_addr[6];  /* 本轮请求的目标手机，定时器到期后与当前地址核对。 */
 static u8 fe35_id;               /* 从 UUID 映射得到的本地通道号，不能用日志里的 channel 代替。 */
 static u16 fe36_timer;           /* 一次性补连定时器，0 表示当前没有等待中的任务。 */
-static u32 session;              /* 每次停止时递增，旧定时器携带的序号随之失效。 */
+static u32 fe36_generation;      /* 每次撤销或换定时器时更新，防止旧回调抢先补连。 */
+static u8 fe36_retries;          /* 本轮已安排的额外查询次数。 */
 
 /* stage 只描述补连任务的进度。即使两个通道都已连上，任务也会回到 HC_IDLE。 */
 static enum {
@@ -73,20 +77,29 @@ static enum {
     HC_WAIT_FE35,   /* 已准备请求 FE35，等待 RFCOMM 连接成功的回调。 */
     HC_WAIT_HOST,   /* FE35 已连，等首包判定是海奇先发还是手机先发。 */
     HC_WAIT_PHONE,  /* 海奇先发，等手机在同一个 FE35 通道上回包。 */
-    HC_WAIT_FE36    /* 已收到回包，等待手机建立 FE36 或补连定时器到期。 */
+    HC_WAIT_HOST_2,  /* 手机已回复第一包，等待海奇发起第二轮交互。 */
+    HC_WAIT_PHONE_2, /* 已看到海奇第二包，等待手机对应的回复。 */
+    HC_WAIT_FE36,    /* 第二轮结束后的短延时，或 SDP 失败后的重试延时。 */
+    HC_FE36_SDP      /* 已发起 FE36 查询，只在此状态处理查询结果。 */
 } stage;
 
-/* 撤销 bt.c 的 6 秒启动任务和本文件的 1 秒补连任务，保留已经建立的蓝牙通道。 */
-void hicar_reconnect_stop(void)
+static void hicar_cancel_fe36_timer(void)
 {
-    ++session;
-    stage = HC_IDLE;
-    hicar_bt_reconnect_delay_cancel();
+    /* 删除定时器时，旧回调可能已经排队。即使同一轮内换定时器也要更新序号。 */
+    ++fe36_generation;
     if (fe36_timer) {
         sys_timeout_del(fe36_timer);
         fe36_timer = 0;
-        HICAR_LOG("[HiCar] FE36 fallback canceled\n");
     }
+}
+
+/* 只取消未完成的补连任务，不主动断开已经建立的通道。 */
+void hicar_reconnect_stop(void)
+{
+    stage = HC_IDLE;
+    hicar_cancel_fe36_timer();
+    fe36_retries = 0;
+    hicar_bt_reconnect_delay_cancel();
     memset(hicar_remote_addr, 0, sizeof(hicar_remote_addr));
 }
 
@@ -110,13 +123,13 @@ static void hicar_start(u8 *addr, u8 automatic)
     }
 }
 
-/* 海奇通过 0xD5 或 0xFA 触发的回连走这个入口，只请求 FE35。 */
+/* 海奇触发回连时先请求 FE35，后续根据握手进度补连 FE36。 */
 void hicar_reconnect_start(u8 *addr)
 {
     hicar_start(addr, 1);
 }
 
-/* 仅普通自动回连允许补连 FE36。这里的 automatic 指本地触发来源。 */
+/* 蓝牙自动回连和海奇触发的回连使用相同的握手判断。 */
 void hicar_auto_reconnect_start(u8 *addr)
 {
     hicar_start(addr, 1);
@@ -143,48 +156,97 @@ void hicar_rfcomm_connected(u8 local_id, u8 is_fe35)
     }
 }
 
+/* 定时期间可能断开蓝牙、切换模式或更换手机。通道断开和 FE36 已连接都会调用 stop。 */
+static u8 hicar_target_active(void)
+{
+    return reconnect_mgr.type == CONNECTIONMODE_Hicar && BT_CONNCTION_FLAG &&
+           !memcmp(phone_addr_temp1, hicar_remote_addr, sizeof(hicar_remote_addr));
+}
+
 static void hicar_fe36_timeout(void *priv)
 {
-    /* 已排队的旧回调不能清掉新会话的定时器。 */
-    if ((u32)priv != session || stage != HC_WAIT_FE36) {
+    if ((u32)priv != fe36_generation || !fe36_timer) {
         return;
     }
-    /* 先结束等待。即使这次请求失败，后续数据也不会触发重复补连。 */
     fe36_timer = 0;
-    stage = HC_IDLE;
-    /* 等待期间可能切换模式、断开经典蓝牙或换了手机，三种情况都要退出。 */
-    if (reconnect_mgr.type != CONNECTIONMODE_Hicar || !BT_CONNCTION_FLAG ||
-        memcmp(phone_addr_temp1, hicar_remote_addr, sizeof(hicar_remote_addr))) {
+    if (!hicar_target_active()) {
+        stage = HC_IDLE;
         return;
     }
-    HICAR_LOG("[HiCar] request FE36 once after FE35 reply\n");
+    if (stage == HC_WAIT_HOST_2 || stage == HC_WAIT_PHONE_2) {
+        HICAR_LOG("[HiCar] FE35 second reply timeout, fallback to FE36\n");
+    } else if (stage != HC_WAIT_FE36) {
+        return;
+    }
+
+    /* 等待 SDP 结果期间不启动新定时器，避免多个查询同时占用协议栈。 */
+    stage = HC_FE36_SDP;
+    HICAR_LOG("[HiCar] request FE36 attempt=%u\n", fe36_retries + 1);
     if (RFCOMM_IF_connect(hicar_remote_addr, (u8 *)hicar_fe36_uuid_128, 16)) {
+        /* 本地没有提交请求，和远端 SDP 返回失败是两种情况。 */
+        stage = HC_IDLE;
         HICAR_LOG("[HiCar] FE36 request rejected locally\n");
     }
 }
 
-/*
- * from_phone 为 0 表示海奇下发数据，为 1 表示收到手机的数据。
- * 这里只看通道号和收发方向，不解析认证内容。第一份回包也不代表认证已通过。
- */
-void hicar_rfcomm_data(u8 local_id, u8 from_phone)
+/* 兜底、第二次回复后的等待、失败重试三者始终只保留一个定时器。 */
+static void hicar_schedule_fe36(u32 delay_ms)
 {
-    if (local_id != fe35_id) {
+    hicar_cancel_fe36_timer();
+    fe36_timer = sys_timeout_add((void *)fe36_generation, hicar_fe36_timeout, delay_ms);
+    if (!fe36_timer) {
+        stage = HC_IDLE;
+        HICAR_LOG("[HiCar] FE36 timer unavailable\n");
+    }
+}
+
+void hicar_fe36_sdp_result(u8 failed)
+{
+    /* 手机提前连上、通道断开或已安排重试时，不再处理重复到达的查询结果。 */
+    if (stage != HC_FE36_SDP) {
+        return;
+    }
+    stage = HC_IDLE;
+    if (!failed || !hicar_target_active()) {
+        /* 查到服务后等待协议栈完成 RFCOMM 建链，不因尚未收到连接事件重复查询。 */
+        return;
+    }
+    if (fe36_retries >= HICAR_FE36_MAX_RETRIES) {
+        HICAR_LOG("[HiCar] FE36 SDP retry limit reached\n");
+        return;
+    }
+
+    ++fe36_retries;
+    stage = HC_WAIT_FE36;
+    HICAR_LOG("[HiCar] FE36 SDP retry=%u in %u ms\n", fe36_retries, HICAR_FE36_RETRY_MS);
+    hicar_schedule_fe36(HICAR_FE36_RETRY_MS);
+}
+
+/*
+ * from_phone 为 0 表示海奇下发，1 表示手机回复。只观察当前 FE35，不改动报文内容。
+ * 日志中第二轮双向报文均以 7F 82 81 开头。按方向和帧头一起判断，避免把首包重发
+ * 或分片当成第二次回复。其他版本若没有这个特征，仍由第一次回复启动的定时器兜底。
+ */
+void hicar_rfcomm_data(u8 local_id, u8 from_phone, const u8 *data, u16 len)
+{
+    if (local_id != fe35_id || !data || !len) {
         return;
     }
     if (stage == HC_WAIT_HOST) {
-        /* 手机首发时按原流程等待手机接入，避免两端同时发起。 */
         stage = from_phone ? HC_IDLE : HC_WAIT_PHONE;
     } else if (stage == HC_WAIT_PHONE && from_phone) {
-        /* 在首个回包处启动一次，后续回包不会重置计时。priv 保存当前会话序号。 */
-        stage = HC_WAIT_FE36;
-        fe36_timer = sys_timeout_add((void *)session, hicar_fe36_timeout,
-                                     HICAR_FE36_GRACE_MS);
-        if (!fe36_timer) {
-            stage = HC_IDLE;
-            HICAR_LOG("[HiCar] FE36 timer unavailable\n");
-        } else {
-            HICAR_LOG("[HiCar] wait %u ms for FE36\n", HICAR_FE36_GRACE_MS);
+        stage = HC_WAIT_HOST_2;
+        HICAR_LOG("[HiCar] FE35 first reply, fallback in %u ms\n", HICAR_FE36_GRACE_MS);
+        hicar_schedule_fe36(HICAR_FE36_GRACE_MS);
+    } else if (len >= 3 && data[0] == 0x7F && data[1] == 0x82 && data[2] == 0x81) {
+        if (stage == HC_WAIT_HOST_2 && !from_phone) {
+            stage = HC_WAIT_PHONE_2;
+            HICAR_LOG("[HiCar] FE35 second request\n");
+        } else if (stage == HC_WAIT_PHONE_2 && from_phone) {
+            stage = HC_WAIT_FE36;
+            HICAR_LOG("[HiCar] FE35 second reply, wait %u ms for FE36\n",
+                      HICAR_FE36_AFTER_REPLY_MS);
+            hicar_schedule_fe36(HICAR_FE36_AFTER_REPLY_MS);
         }
     }
 }

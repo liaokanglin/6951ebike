@@ -238,12 +238,26 @@ typedef struct
 extern disconn_message_t hc_disconn_message;
 extern reconnect_mgr_t reconnect_mgr;
 
+/*
+ * 仅供回连对比测试。1 允许已连接的 HiCar 通道透传校验和错误的数据，0 恢复严格校验。
+ * 校验失败时忽略原命令字，只根据帧头、长度和在线的 FE35/FE36 通道转发数据。
+ * 不执行坏帧中的控制命令，也不修复损坏的数据。正式版本请设为 0。
+ */
+#ifndef HICAR_UART_CHECKSUM_BYPASS
+#define HICAR_UART_CHECKSUM_BYPASS 1
+#endif
+#if HICAR_UART_CHECKSUM_BYPASS
+u8 hicar_rfcomm_is_connected(u8 local_id);
+#endif
+
 /* HiCar 自动回连接口。bt.c 负责延时启动，蓝牙回调负责通知通道状态和收发方向。 */
 void hicar_auto_reconnect_start(u8 *addr);
 void hicar_reconnect_stop(void);
 void hicar_rfcomm_connected(u8 local_id, u8 is_fe35);  /* 只上报已核对的 UUID，1 为 FE35，0 为 FE36。 */
 void hicar_fe35_sdp_failed(void);
-void hicar_rfcomm_data(u8 local_id, u8 from_phone);    /* 1 为手机发来，0 为海奇下发。 */
+void hicar_fe36_sdp_result(u8 failed);  /* 仅远端 FE36 查询失败时安排重试。 */
+/* 传入去掉 UART 包装后的 RFCOMM 原始数据，1 为手机发来，0 为海奇下发。 */
+void hicar_rfcomm_data(u8 local_id, u8 from_phone, const u8 *data, u16 len);
 
 typedef enum {
     BLE_ADV_TYPE_ADV = 0,
