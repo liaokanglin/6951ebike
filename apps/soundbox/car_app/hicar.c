@@ -1,5 +1,6 @@
 /*
- * HiCar 回连流程（海奇 0xFA 触发和蓝牙自动回连共用）。
+ * 海奇控制版由 0xFA 单独请求 FE35 或 FE36，手机主动接入和数据转发保持原样。
+ * 以下流程只在 HICAR_HOST_CHANNEL_CONTROL 为 0 时启用。
  * 1. 本机先建立 FE35。手机先发数据时由手机继续建链，避免两端同时补连。
  * 2. 海奇先发时，优先等第二轮 FE35 请求和回复完成，再短暂等待手机建立 FE36。
  * 3. 未识别出第二轮报文时保留超时兜底。FE36 服务查询失败时允许有限次重试。
@@ -103,6 +104,31 @@ void hicar_reconnect_stop(void)
     memset(hicar_remote_addr, 0, sizeof(hicar_remote_addr));
 }
 
+#if HICAR_HOST_CHANNEL_CONTROL
+/* 选择字节只表示目标服务，实际 RFCOMM 通道号由 SDP 注册表映射。 */
+int hicar_host_channel_connect(u8 selector)
+{
+    const u8 *uuid;
+    if (selector > 1 || reconnect_mgr.type != CONNECTIONMODE_Hicar || !BT_CONNCTION_FLAG) {
+        HICAR_LOG("[HiCar][FA] rejected selector=%u mode=%u bt=%u\n",
+                  selector, reconnect_mgr.type, BT_CONNCTION_FLAG);
+        return 1;
+    }
+
+    /* 保留已连通道。状态停在 HC_IDLE，FE35 回包和 FE36 查询失败都不会触发本地补连。 */
+    hicar_reconnect_stop();
+    uuid = selector ? hicar_fe36_uuid_128 : hicar_fe35_uuid_128;
+    HICAR_LOG("[HiCar][FA] selector=%u request %s\n", selector, selector ? "FE36" : "FE35");
+    return RFCOMM_IF_connect(phone_addr_temp1, (u8 *)uuid, 16);
+}
+
+/* 保留 bt.c 的调用接口，经典蓝牙连接成功后等待海奇指令。 */
+void hicar_auto_reconnect_start(u8 *addr)
+{
+    (void)addr;
+    HICAR_LOG("[HiCar][FA] wait for host command\n");
+}
+#else
 static void hicar_start(u8 *addr, u8 automatic)
 {
     /* 开始新一轮前先清理旧会话，防止旧回调向新手机发起连接。 */
@@ -134,6 +160,7 @@ void hicar_auto_reconnect_start(u8 *addr)
 {
     hicar_start(addr, 1);
 }
+#endif
 
 /* SDP 查询未找到 FE35 时结束等待，避免把下一次手机主动接入误当成本轮回连。 */
 void hicar_fe35_sdp_failed(void)

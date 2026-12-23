@@ -2229,17 +2229,14 @@ obj/Release/apps/soundbox/car_app/carplay.o
 obj/Release/apps/soundbox/car_app/hicar.o
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_reconnect_stop,pl
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_bt_reconnect_delay_cancel,l
--r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_reconnect_start,pl
+-r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_host_channel_connect,pl
+-r=obj/Release/apps/soundbox/car_app/hicar.o,printf,l
+-r=obj/Release/apps/soundbox/car_app/hicar.o,RFCOMM_IF_connect,l
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_auto_reconnect_start,pl
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_fe35_sdp_failed,pl
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_rfcomm_connected,pl
--r=obj/Release/apps/soundbox/car_app/hicar.o,printf,l
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_fe36_sdp_result,pl
 -r=obj/Release/apps/soundbox/car_app/hicar.o,hicar_rfcomm_data,pl
--r=obj/Release/apps/soundbox/car_app/hicar.o,sys_timeout_del,l
--r=obj/Release/apps/soundbox/car_app/hicar.o,RFCOMM_IF_connect,l
--r=obj/Release/apps/soundbox/car_app/hicar.o,memcmp,l
--r=obj/Release/apps/soundbox/car_app/hicar.o,sys_timeout_add,l
 -r=obj/Release/apps/soundbox/car_app/hicar.o,puts,l
 -r=obj/Release/apps/soundbox/car_app/hicar.o,reconnect_mgr,l
 -r=obj/Release/apps/soundbox/car_app/hicar.o,BT_CONNCTION_FLAG,l
@@ -2475,7 +2472,7 @@ obj/Release/apps/soundbox/gx_uart.o
 -r=obj/Release/apps/soundbox/gx_uart.o,gx_get_conn_remote_type,l
 -r=obj/Release/apps/soundbox/gx_uart.o,get_bt_connect_status,l
 -r=obj/Release/apps/soundbox/gx_uart.o,gx_set_pin_code,l
--r=obj/Release/apps/soundbox/gx_uart.o,hicar_reconnect_start,l
+-r=obj/Release/apps/soundbox/gx_uart.o,hicar_host_channel_connect,l
 -r=obj/Release/apps/soundbox/gx_uart.o,bt_get_pin_code,l
 -r=obj/Release/apps/soundbox/gx_uart.o,bt_key_music_prev,l
 -r=obj/Release/apps/soundbox/gx_uart.o,bt_key_music_next,l
@@ -2523,7 +2520,6 @@ obj/Release/apps/soundbox/gx_uart.o
 -r=obj/Release/apps/soundbox/gx_uart.o,gx_call_phonenumber,l
 -r=obj/Release/apps/soundbox/gx_uart.o,uart_get_bt_music_info_flag,l
 -r=obj/Release/apps/soundbox/gx_uart.o,time_get_active_reporting,l
--r=obj/Release/apps/soundbox/gx_uart.o,phone_addr_temp1,l
 -r=obj/Release/apps/soundbox/gx_uart.o,eq_tab_custom,l
 -r=obj/Release/apps/soundbox/gx_uart.o,gx_ble_hid_buf,pl
 obj/Release/apps/soundbox/log_config/app_config.o

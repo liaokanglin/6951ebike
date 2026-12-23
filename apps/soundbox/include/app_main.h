@@ -194,7 +194,7 @@ typedef enum {
     GX_SET_BT_CONN_PINCODE,        // [0xF7] 设置蓝牙连接配对密码 (PIN Code)
     GX_GET_BT_CONN_PINCODE,        // [0xF8] 获取蓝牙连接配对密码 (PIN Code)
     GX_SEND_BT_CONN_PINCODE,       // [0xF9] 发送/上报蓝牙连接配对密码 (PIN Code)
-    GX_SET_HICAR_RECONNECT,        // [0xFA] 设置hicar回连 
+    GX_SET_HICAR_RECONNECT,        // [0xFA] 海奇指定连接通道，数据 0x00 选 FE35，0x01 选 FE36
     GX_SET_BT_HFP_ENABLE = 0xFB,   // [0xFB] HFP开关：0关闭，1开启
 } Hccast_cmd;
 
@@ -250,7 +250,20 @@ extern reconnect_mgr_t reconnect_mgr;
 u8 hicar_rfcomm_is_connected(u8 local_id);
 #endif
 
-/* HiCar 自动回连接口。bt.c 负责延时启动，蓝牙回调负责通知通道状态和收发方向。 */
+/*
+ * 1 由海奇分别下发 0xFA 决定何时连接 FE35 和 FE36，蓝牙端不主动补连或重试。
+ * 0 恢复旧版空参数 0xFA 和蓝牙端 FE36 自动补连逻辑。
+ */
+#ifndef HICAR_HOST_CHANNEL_CONTROL
+#define HICAR_HOST_CHANNEL_CONTROL 1
+#endif
+#if HICAR_HOST_CHANNEL_CONTROL
+int hicar_host_channel_connect(u8 selector);
+#else
+void hicar_reconnect_start(u8 *addr);
+#endif
+
+/* HiCar 通道连接和收发回调。 */
 void hicar_auto_reconnect_start(u8 *addr);
 void hicar_reconnect_stop(void);
 void hicar_rfcomm_connected(u8 local_id, u8 is_fe35);  /* 只上报已核对的 UUID，1 为 FE35，0 为 FE36。 */

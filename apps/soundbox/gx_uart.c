@@ -1,7 +1,5 @@
 /* L&L_AI：串口验帧失败诊断，2026-12-11；HICAR_UART_DIAG_DEBUG 控制新增打印。 */
 /* L&L_AI：HiCar 自主回连简化，2026-12-11。 */
-extern void hicar_reconnect_start(unsigned char *addr);
-extern void hicar_reconnect_stop(void);
 #include "btstack/bluetooth.h"
 #include "system/includes.h"
 #include "asm/uart_dev.h"
@@ -21,6 +19,17 @@ extern void hicar_reconnect_stop(void);
 /* 串口整帧上限与普通命令的栈缓冲区大小不同，HiCar 直接读取事件里的完整帧。 */
 #define MAX_FRAME_SIZE 1536
 #define UART_CMD_DATA_CAPACITY 1024
+
+/* 手机经 FE35/FE36 发给海奇的 0x0C 上行诊断。1 用短日志替代逐字节打印，
+ * 0 恢复原来的十六进制打印。序号和时间只在调试口输出，不写入协议帧。 */
+#ifndef HICAR_UART_TX_DIAG
+#define HICAR_UART_TX_DIAG 0
+#endif
+#if HICAR_UART_TX_DIAG
+#include "generic/atomic.h"
+static volatile u32 uart_tx_irq_count;  /* 仅本串口的发送中断递增，任务只读取。 */
+#endif
+
 typedef enum {
     UART_FRAME_INVALID,       /* 帧头或长度错误，测试模式也不能放行 */
     UART_FRAME_BAD_CHECKSUM,  /* 帧头和总长度正确，校验和不匹配 */
@@ -202,6 +211,14 @@ static void uart_isr_hook(void *arg, u32 status)
     const uart_bus_t *ubus = arg;
     struct sys_event e;
 
+#if HICAR_UART_TX_DIAG
+    /* DMA 发送完成中断只计数，不能在中断里打印、等锁或再次发送。 */
+    if (status == UT_TX) {
+        uart_tx_irq_count++;
+        return;
+    }
+#endif
+
     // 当CONFIG_UARTx_ENABLE_TX_DMA（x = 0, 1）为1时，不要在中断里面调用ubus->write()，因为中断不能pend信号量
     if (status == UT_RX)
     {
@@ -305,6 +322,45 @@ void gx_uart_send_data(u8 *cbuf, uint16_t cbuf_len)
     uart_bus->write(cbuf, cbuf_len);
     os_mutex_post(&uart_mutex);
 }
+
+#if HICAR_UART_TX_DIAG
+/* 仅用于已组好的 0x0C 数据帧。与 gx_uart_send_data 使用同一把锁和同一次
+ * write 调用，在锁内只采样，打印都放到锁外，避免阻塞其他串口命令。 */
+static void hicar_uart_trace_send(u8 *frame, u16 frame_len)
+{
+    static atomic_t tx_seq;
+    u32 seq = atomic_inc_return(&tx_seq);
+    u32 wait_start, write_start, write_end, irq_before, irq_delta;
+    int err;
+
+    /* 帧头 8 字节、通道号 1 字节、末尾小端校验和 2 字节。
+     * 例如 666 和 396 字节两片，串口帧长分别为 677 和 407。 */
+    u16 sum = frame[frame_len - 2] | ((u16)frame[frame_len - 1] << 8);
+    printf("[HiCar][TX] BEGIN seq=%u t=%u ch=0x%02X data=%u frame=%u sum=0x%04X\n",
+           seq, sys_timer_get_ms(), frame[8], frame_len - 11, frame_len, sum);
+
+    /* 从打印结束后开始计时，避免把调试口的输出时间算进等锁时间。 */
+    wait_start = sys_timer_get_ms();
+    err = os_mutex_pend(&uart_mutex, 0);
+    if (err) {
+        printf("[HiCar][TX] LOCK_ERR seq=%u t=%u err=%d\n", seq, sys_timer_get_ms(), err);
+        return;
+    }
+    /* 持锁取差值，防止下一帧的发送中断被计入本帧。 */
+    irq_before = uart_tx_irq_count;
+    write_start = sys_timer_get_ms();
+    uart_bus->write(frame, frame_len);
+    write_end = sys_timer_get_ms();
+    irq_delta = uart_tx_irq_count - irq_before;
+    os_mutex_post(&uart_mutex);
+
+    /* 时间单位为毫秒。END 只表示本地 write 已返回，irq 是这次写入期间的
+     * 发送中断次数。海奇有没有收齐，还要核对对端的 UART 原始接收日志。 */
+    printf("[HiCar][TX] END seq=%u start=%u end=%u wait_ms=%u write_ms=%u irq=%u\n",
+           seq, write_start, write_end, write_start - wait_start,
+           write_end - write_start, irq_delta);
+}
+#endif
 ////////////////////////////////////////////////////////////////////////\
 
 
@@ -1495,12 +1551,32 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         gx_set_pin_code(cmd_data_tmp);
         break;
 
-    case GX_SET_HICAR_RECONNECT:
+    case GX_SET_HICAR_RECONNECT: {
         printf("--GX_SET_HICAR_RECONNECT--\r\n");
-            extern u8 phone_addr_temp1[6];
-            hicar_reconnect_start(phone_addr_temp1);
-            my_cmd_err_send(MY_CMD_OK, 0, 0);
+#if HICAR_HOST_CHANNEL_CONTROL
+        /* 数据区只接受一个二进制字节。先检查长度，旧版空帧不能读取 cmd_data_tmp[0]。 */
+        if (nfuart->cmd_len != 1 || cmd_data_tmp[0] > 1) {
+            printf("[HiCar][FA] invalid parameter, expected one byte 00 or 01\n");
+            my_cmd_err_send(MY_CMD_ERR, 0x04, 1);  // 命令格式错误
+            break;
+        }
+        if (reconnect_mgr.type != CONNECTIONMODE_Hicar) {
+            my_cmd_err_send(MY_CMD_ERR, 0x06, 1);  // 当前蓝牙模式不支持 HiCar
+            break;
+        }
+        if (hicar_host_channel_connect(cmd_data_tmp[0])) {
+            my_cmd_err_send(MY_CMD_ERR, 0x05, 1);  // 经典蓝牙未连接或本地无法发起查询
+            break;
+        }
+#else
+        /* 兼容旧版海奇，收到空参数 0xFA 后由蓝牙端控制双通道回连。 */
+        extern u8 phone_addr_temp1[6];
+        hicar_reconnect_start(phone_addr_temp1);
+#endif
+        /* OK 仅表示本地受理。实际连接成功由 RFCOMM 回调通过 0x0A 上报。 */
+        my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
+    }
 
     case GX_GET_BT_CONN_PINCODE:
         printf("--GX_GET_BT_CONN_PINCODE--\r\n");
@@ -1771,6 +1847,9 @@ void uart_queue_init(void)
     g_frame_expected = 0;
     g_in_frame = false;
     printf("UART queue initialized\n");
+#if HICAR_UART_TX_DIAG
+    printf("[HiCar][TX] 0x0C trace enabled, time unit=ms\n");
+#endif
 #if HICAR_UART_CHECKSUM_BYPASS
     printf("[HiCar][UART][BYPASS] TEST enabled, HiCar FE35/FE36 ignore bad checksum and raw cmd\n");
 #endif
@@ -2126,6 +2205,14 @@ void my_cmd_data_send(u8 cmd, u8 *data, u16 data_len)
 
     int pkg_len_return = gx_ble_hid_pack_frame(cmd, data, data_len, buffer_return); // 组包
 
+#if HICAR_UART_TX_DIAG
+    /* 0x0C 的数据区至少含一个本地通道号。保留每个 RFCOMM 分片原样发送，
+     * 不拼包、不重发，避免改变海奇端的认证数据和分片边界。 */
+    if (cmd == MY_IAP_SEND_DATA_NEW && data_len >= 1) {
+        hicar_uart_trace_send(buffer_return, pkg_len_return);
+        return;
+    }
+#endif
     put_buf(buffer_return, pkg_len_return);
 
     gx_uart_send_data(buffer_return, pkg_len_return);
