@@ -239,18 +239,6 @@ extern disconn_message_t hc_disconn_message;
 extern reconnect_mgr_t reconnect_mgr;
 
 /*
- * 仅供回连对比测试。1 允许已连接的 HiCar 通道透传校验和错误的数据，0 恢复严格校验。
- * 校验失败时忽略原命令字，只根据帧头、长度和在线的 FE35/FE36 通道转发数据。
- * 不执行坏帧中的控制命令，也不修复损坏的数据。正式版本请设为 0。
- */
-#ifndef HICAR_UART_CHECKSUM_BYPASS
-#define HICAR_UART_CHECKSUM_BYPASS 1
-#endif
-#if HICAR_UART_CHECKSUM_BYPASS
-u8 hicar_rfcomm_is_connected(u8 local_id);
-#endif
-
-/*
  * 1 由海奇分别下发 0xFA 决定何时连接 FE35 和 FE36，蓝牙端不主动补连或重试。
  * 0 恢复旧版空参数 0xFA 和蓝牙端 FE36 自动补连逻辑。
  */

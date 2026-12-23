@@ -232,7 +232,6 @@ obj/Release/apps/common/config/wifi_cp_aa_interface.o
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,RFCOMM_IF_sendData_New,pl
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,hicar_rfcomm_data,l
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,gx_get_conn_remote_type,pl
--r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,hicar_rfcomm_is_connected,pl
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,mutil_handle_data_deal,pl
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,stu_rfcomm_reconn_stop,l
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,hicar_rfcomm_connected,l
@@ -291,7 +290,6 @@ obj/Release/apps/common/config/wifi_cp_aa_interface.o
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,want_to_connect_info,pl
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,my_connect_phone_type,pl
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,uuid_answer_buf,pl
--r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,BT_CONNCTION_FLAG,l
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,reconnect_flag,l
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,phone_addr_temp1,l
 -r=obj/Release/apps/common/config/wifi_cp_aa_interface.o,UUID16_buf_len,pl
@@ -2446,7 +2444,6 @@ obj/Release/apps/soundbox/gx_uart.o
 -r=obj/Release/apps/soundbox/gx_uart.o,bt_modify_name,l
 -r=obj/Release/apps/soundbox/gx_uart.o,syscfg_read,l
 -r=obj/Release/apps/soundbox/gx_uart.o,bt_hci_event_connection_timeout,l
--r=obj/Release/apps/soundbox/gx_uart.o,hicar_rfcomm_is_connected,l
 -r=obj/Release/apps/soundbox/gx_uart.o,RFCOMM_IF_sendData_New,l
 -r=obj/Release/apps/soundbox/gx_uart.o,hicar_reconnect_stop,l
 -r=obj/Release/apps/soundbox/gx_uart.o,app_task_switch_to,l

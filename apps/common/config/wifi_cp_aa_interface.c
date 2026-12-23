@@ -121,10 +121,6 @@ typedef struct {
 
 typedef struct {
     u8 working_flag;
-#if HICAR_UART_CHECKSUM_BYPASS
-    /* 仅在 FE35/FE36 实际连接后置位。注销服务或清空注册表时也会清零。 */
-    volatile u8 hicar_connected;
-#endif
     BTRfcRegUUID_t user_rfcomm_info;
 } user_sdp_service_t;
 
@@ -425,41 +421,10 @@ static const u8 *find_registered_uuid_by_channel(u8 local_id)
     printf("[HiCar][MAP] local_id=0x%02X not found in SDP table\n", local_id);
     return NULL;
 }
-#if HICAR_UART_CHECKSUM_BYPASS
-/* 按当前分配的通道号找服务，不能把 UART 命令 0x0B 当作固定的 FE36 通道号。 */
-static user_sdp_service_t *hicar_service_by_channel(u8 local_id)
-{
-    int i;
-    for (i = 0; i < USER_SDP_SERVICE_MAX; i++) {
-        if (user_sdp_ser[i].working_flag == 0xA5 &&
-            user_sdp_ser[i].user_rfcomm_info.channel_id == local_id) {
-            return &user_sdp_ser[i];
-        }
-    }
-    return NULL;
-}
-
-u8 hicar_rfcomm_is_connected(u8 local_id)
-{
-    user_sdp_service_t *service = hicar_service_by_channel(local_id);
-    return reconnect_mgr.type == CONNECTIONMODE_Hicar && BT_CONNCTION_FLAG &&
-           service && service->hicar_connected;
-}
-#endif
 
 /* 处理 RFCOMM 事件：1 为连接、2 为断开、7 为收数，并通过串口通知主控。 */
 int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet, u16 size)
 {
-#if HICAR_UART_CHECKSUM_BYPASS
-    /* 收到断开事件立即撤销该通道的透传资格，另一个通道不受影响。 */
-    user_sdp_service_t *service = NULL;
-    if (packet_type == 1 || packet_type == 2) {
-        service = hicar_service_by_channel(local_id);
-        if (service) {
-            service->hicar_connected = 0;
-        }
-    }
-#endif
     printf("local_id %d\n", local_id);
     printf("channel %d\r\n", channel);
     printf("my_connect_phone_type %d\r\n", my_connect_phone_type);
@@ -476,12 +441,6 @@ int mutil_handle_data_deal(u8 local_id, u8 packet_type, u16 channel, u8 *packet,
             const u8 *service_uuid = find_registered_uuid_by_channel(local_id);
             printf("HiCar mode, local_id: %d\n", local_id);
             if (service_uuid &&(!memcmp(service_uuid, hicar_fe35_uuid_128, 16) ||!memcmp(service_uuid, hicar_fe36_uuid_128, 16))) {
-#if HICAR_UART_CHECKSUM_BYPASS
-                /* 此处已核对服务 UUID，单纯注册但没有连接的通道不能放行坏帧。 */
-                if (service) {
-                    service->hicar_connected = 1;
-                }
-#endif
                 /* 将实际通道号和实际 UUID 原样通知主控，使主控正确绑定 HiCar 双通道。 */
                 printf("[HiCar][MAP] report to host: local_id=0x%02X, uuid=", local_id);
                 put_buf((u8 *)service_uuid, 16);

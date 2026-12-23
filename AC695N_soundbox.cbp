@@ -250,12 +250,13 @@
 					<Add library="C:/JL/pi32/pi32v2-lib/r3/libm.a" />
 				</Linker>
 				<ExtraCommands>
+					<Add before="powershell.exe -NoProfile -NonInteractive -Command &quot;(Get-Item -LiteralPath 'cpu\br23\setup.c' -ErrorAction Stop).LastWriteTime = [DateTime]::Now&quot;" />
 					<Add before="$compiler $options $includes -D__LD__ -E -P cpu\br23\sdk_used_list.c -o cpu\br23\sdk_used_list.used" />
 					<Add before="$compiler $options $includes -D__LD__ -E -P cpu\br23\sdk_ld.c -o cpu\br23\sdk.ld" />
 					<Add before="$compiler $options $includes -D__LD__ -E -P cpu\br23\tools\download.c -o cpu\br23\tools\download.bat" />
 					<Add before="tools\utils\fixbat.exe cpu\br23\tools\download.bat" />
 					<Add after="cpu\br23\tools\download.bat sdk" />
-					<Mode after="always" />
+					<Mode before="always" after="always" />
 				</ExtraCommands>
 			</Target>
 		</Build>

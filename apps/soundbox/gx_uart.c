@@ -31,7 +31,7 @@ static volatile u32 uart_tx_irq_count;  /* 仅本串口的发送中断递增，�
 #endif
 
 typedef enum {
-    UART_FRAME_INVALID,       /* 帧头或长度错误，测试模式也不能放行 */
+    UART_FRAME_INVALID,       /* 帧头或长度错误，需要重新寻找帧头 */
     UART_FRAME_BAD_CHECKSUM,  /* 帧头和总长度正确，校验和不匹配 */
     UART_FRAME_VALID
 } uart_frame_status_t;
@@ -691,11 +691,20 @@ int gx_uart_ble_hid_handle(u8 cmd, u16 cmd_len, u8 *data, u16 data_len)
 
     return 0;
 }
+
+/* 按海奇协议回复 CMD_ACK_ERR，数据区 0x01 表示 ACK_ERR_CHECKSUM。
+ * 校验失败时命令字和通道号也可能损坏，不使用它们选择通道或执行控制命令。 */
+static void hicar_uart_report_checksum_error(u16 length)
+{
+    my_cmd_err_send(MY_CMD_ERR, 0x01, 1);
+    printf("[HiCar][UART] drop bad checksum len=%u ACK_ERR_CHECKSUM=0x01\n", length);
+}
+
 /*
  * 海奇下发 0x0B 的布局为 8 字节帧头 + 1 字节通道号 + 手机数据 + 2 字节校验。
  * 例如 1057 字节帧的数据区为 1047 字节，实际送入 RFCOMM 的数据为 1046 字节。
  * 这里只核对数据区边界，至少需要通道号和 1 字节手机数据。
- * 正常帧按命令字分发。校验失败时命令字可能已损坏，由测试分支单独核对模式和通道。
+ * 校验失败的帧在串口解析时就会被拦截，不分发给手机。
  */
 static bool hicar_uart_payload_valid(const u8 *frame, u16 length)
 {
@@ -890,27 +899,16 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
         }
         u8 local_id = frame[8];
         u16 data_len = nfuart->cmd_len - 1;
-#if HICAR_UART_CHECKSUM_BYPASS
-        /* 事件中的 cmd 指定发送路径，frame[5] 保留收到的原始命令字。
-         * 排队期间可能切换模式或断开通道，透传前再确认一次。
-         */
+        /* 发送前复核事件副本。若排队期间数据损坏，立即报错并跳过下面的 OK 应答。 */
         uart_frame_status_t status = validate_frame(frame, length);
-        if (status == UART_FRAME_INVALID) {
+        if (status != UART_FRAME_VALID) {
+            if (status == UART_FRAME_BAD_CHECKSUM) {
+                hicar_uart_report_checksum_error(length);
+            }
             break;
         }
-        if (status == UART_FRAME_BAD_CHECKSUM && !hicar_rfcomm_is_connected(local_id)) {
-            printf("[HiCar][UART][BYPASS] drop offline ch=0x%02X\n", local_id);
-            break;
-        }
-#endif
         /* 从偏移 9 开始发送，不包含通道号和 UART 帧尾。发送接口返回后统一释放事件。 */
         ret = RFCOMM_IF_sendData_New(NULL, local_id, (char *)(frame + 9), data_len);
-#if HICAR_UART_CHECKSUM_BYPASS
-        if (status == UART_FRAME_BAD_CHECKSUM) {
-            printf("[HiCar][UART][BYPASS] send ch=0x%02X len=%u data=%u ret=%d raw_cmd=0x%02X\n",
-                   local_id, length, data_len, ret, frame[5]);
-        } else
-#endif
         if (nfuart->cmd_len > UART_CMD_DATA_CAPACITY || ret) {
             /* 仅记录大包和接口异常。ret 是本地发送结果，手机是否接受还要看下一条应答。 */
             printf("[HiCar][UART] send ch=0x%02X len=%u data=%u ret=%d\n",
@@ -1256,11 +1254,8 @@ int gx_uart_event_handler(struct notify_uart *nfuart)
 
     case MY_ASK_VERSION:
         printf(">>> --- MY_ASK_VERSION --- <<<\n");
-        // u8 my_version[30] = "CarPlay695-V1-20260416";
-        // my_cmd_data_send(MY_ANSWER_VERSION, my_version, strlen(my_version));
         extern u8 version_data[32];
         my_cmd_data_send(MY_ANSWER_VERSION, version_data, strlen(version_data));
-
         my_cmd_err_send(MY_CMD_OK, 0, 0);
         break;
 
@@ -1850,9 +1845,7 @@ void uart_queue_init(void)
 #if HICAR_UART_TX_DIAG
     printf("[HiCar][TX] 0x0C trace enabled, time unit=ms\n");
 #endif
-#if HICAR_UART_CHECKSUM_BYPASS
-    printf("[HiCar][UART][BYPASS] TEST enabled, HiCar FE35/FE36 ignore bad checksum and raw cmd\n");
-#endif
+    printf("[HiCar][UART] checksum errors: drop and reply ACK_ERR_CHECKSUM in HiCar mode\n");
 }
 
 // 队列操作
@@ -1997,40 +1990,6 @@ static uart_frame_status_t validate_frame(u8 *frame, u16 length)
     return calculated_sum == received_sum ? UART_FRAME_VALID : UART_FRAME_BAD_CHECKSUM;
 }
 
-#if HICAR_UART_CHECKSUM_BYPASS
-/*
- * 仅在帧头及总长度正确、校验和错误时调用。即使 frame[5] 从 0x0B 变成 0x00，
- * 也按数据区首字节选择通道。hicar_rfcomm_is_connected() 同时检查 HiCar 模式、
- * 蓝牙连接及 FE35/FE36 的实际连接记录。不猜测通道，不改写手机数据。
- */
-static bool hicar_uart_allow_bad_checksum(u8 *frame, u16 length)
-{
-    if (!hicar_uart_payload_valid(frame, length)) {
-        return false;
-    }
-    if (!hicar_rfcomm_is_connected(frame[8])) {
-        printf("[HiCar][UART][BYPASS] reject inactive ch=0x%02X\n", frame[8]);
-        return false;
-    }
-
-    /* 只检查疑似 JSON 的内容。FE35 也会传二进制，不能用字符串函数查找 0x00。
-     * 偏移从 0 开始，帧偏移 9 即手机数据的第 0 字节。仅提示，不修改原始数据。
-     */
-    printf("[HiCar][UART][BYPASS] accept ch=0x%02X len=%u raw_cmd=0x%02X calc=0x%04X recv=0x%04X\n",
-           frame[8], length, frame[5], calculate_checksum(frame, length),
-           frame[length - 2] | (frame[length - 1] << 8));
-    if (frame[9] == '{' || frame[length - 3] == '}') {
-        for (u16 i = 9; i < length - 2; i++) {
-            if (frame[i] < 0x20 || frame[i] > 0x7E) {
-                printf("[HiCar][UART][BYPASS] nonprint frame_off=%u data_off=%u byte=0x%02X\n",
-                       i, i - 9, frame[i]);
-                break;
-            }
-        }
-    }
-    return true;
-}
-#endif
 
 // 处理帧
 static void process_frame(u8 *frame, u16 length)
@@ -2122,21 +2081,20 @@ static void process_queue(void)
                     /* 校验正确的帧继续按原命令处理，包括 0x00 应答和其他控制指令。 */
                     process_frame(frame, frame_len);
                 } else {
+                    /* 先向海奇报错，再打印详细诊断，避免串口打印拖延应答。
+                     * 坏帧不投递蓝牙事件，因而也不会再触发成功应答。 */
+                    bool hicar_bad_sum = status == UART_FRAME_BAD_CHECKSUM &&
+                                         reconnect_mgr.type == CONNECTIONMODE_Hicar;
+                    if (hicar_bad_sum) {
+                        hicar_uart_report_checksum_error(frame_len);
+                    }
                     uart_diag_bad_frame(frame, frame_len, qsize);
-#if HICAR_UART_CHECKSUM_BYPASS
-                    if (status == UART_FRAME_BAD_CHECKSUM &&
-                        hicar_uart_allow_bad_checksum(frame, frame_len)) {
-                        /*
-                         * 只把事件类型指定为 HiCar 数据，串口原帧保持不变。
-                         * 跳过通用命令分发，防止损坏的命令字触发关机、断连或 HID 操作。
-                         * return_uart_notify() 会复制整帧，事件处理时只发送 frame[9] 到帧尾校验之前。
-                         */
-                        return_uart_notify(MY_IAP_GET_DATA_NEW, frame_len - 10, frame, frame_len);
+                    /* 两个长度字段一致时整帧移除，避免把载荷内的 AC 69 当成新命令。 */
+                    if (hicar_bad_sum && (frame[6] | (frame[7] << 8)) == frame_len - 10) {
                         queue_remove(frame_len);
                         continue;
                     }
-#endif
-                    /* 无法确定数据边界或通道时，逐字节寻找下一帧。 */
+                    /* 长度不可信或处于其他模式时，沿用逐字节重新找帧头的处理。 */
                     printf("Frame validation failed, discarding 1 byte\n");
                     queue_remove(1);
                     continue;
